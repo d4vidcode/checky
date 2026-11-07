@@ -24,3 +24,85 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #0B0F14; }
+::-webkit-scrollbar-thumb { background: #252F3F; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+.surveillance-grid {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.vector-dark-map {
+  background-color: #0d121a;
+  background-image: radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.5) 0%, rgba(13, 18, 26, 0.95) 100%),
+                    linear-gradient(rgba(30, 41, 59, 0.3) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(30, 41, 59, 0.3) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+.pulse-danger { animation: pulse-danger 2.5s infinite; }
+@keyframes pulse-danger {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+}
+
+.live-dot { animation: live-pulse 1.5s ease-in-out infinite; }
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.camera-card {
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (max-width: 1023px) {
+  html, body { overflow-y: auto; }
+  body { height: auto; min-height: 100%; }
+  .main-shell { overflow: visible; }
+}
+
+.camera-feed-placeholder {
+  background: repeating-linear-gradient(
+    45deg,
+    #0a0e15,
+    #0a0e15 10px,
+    #0c1118 10px,
+    #0c1118 20px
+  );
+  position: relative;
+}
+.camera-feed-placeholder::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.04) 50%, transparent 100%);
+  animation: scan 6s linear infinite;
+}
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+.text-corp-text { color: #E2E8F0; }
+.text-corp-heading { color: #F8FAFC; }
+.text-corp-muted { color: #64748B; }
+.text-corp-secondary { color: #94A3B8; }
+.text-corp-accent { color: #38BDF8; }
+.text-corp-danger { color: #EF4444; }
+.text-corp-warning { color: #F59E0B; }
+.text-corp-success { color: #10B981; }
+.bg-corp-bg { background-color: #0B0F14; }
+.bg-corp-surface { background-color: #11161F; }
+.bg-corp-subtle { background-color: #161E29; }
+.border-corp-border { border-color: #1F2937; }
+.border-corp-borderLight { border-color: #2D3748; }
+.font-sans { font-family: 'Inter', sans-serif; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }

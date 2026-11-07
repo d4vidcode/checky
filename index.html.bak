@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html class="h-full bg-[#0B0F14]" lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+  <title>ARGUS // C5 METROPOLITANO - MONITOREO PASIVO</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            corp: {
+              bg: '#0B0F14', surface: '#11161F', subtle: '#161E29', hover: '#1D2635',
+              border: '#1F2937', borderLight: '#2D3748', muted: '#64748B',
+              secondary: '#94A3B8', text: '#E2E8F0', heading: '#F8FAFC',
+              accent: '#38BDF8', accentMuted: '#0284C7', danger: '#EF4444',
+              dangerSoft: 'rgba(239, 68, 68, 0.12)', warning: '#F59E0B',
+              warningSoft: 'rgba(245, 158, 11, 0.12)', success: '#10B981',
+              successSoft: 'rgba(16, 185, 129, 0.12)',
+            }
+          },
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          screens: { 'xs': '480px', 'sm': '640px', 'md': '768px', 'lg': '1024px', 'xl': '1280px', '2xl': '1536px' }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #0B0F14; }
+    ::-webkit-scrollbar-thumb { background: #252F3F; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+    .surveillance-grid {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .vector-dark-map {
+      background-color: #0d121a;
+      background-image: radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.5) 0%, rgba(13, 18, 26, 0.95) 100%),
+                        linear-gradient(rgba(30, 41, 59, 0.3) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(30, 41, 59, 0.3) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    /* Pulso de alerta (solo visual, sin interacción) */
+    .pulse-danger { animation: pulse-danger 2.5s infinite; }
+    @keyframes pulse-danger {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+    }
+
+    /* Indicador EN VIVO parpadeante */
+    .live-dot { animation: live-pulse 1.5s ease-in-out infinite; }
+    @keyframes live-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Tarjetas de cámara en grid responsive */
+    .camera-card {
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* Ocultar scroll pero mantener funcionalidad */
+    .hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* En móvil, permitir scroll vertical normal en el body */
+    @media (max-width: 1023px) {
+      html, body { overflow-y: auto; }
+      body { height: auto; min-height: 100%; }
+      .main-shell { overflow: visible; }
+    }
+
+    /* Skeleton de video en miniatura (sin hover interactivo) */
+    .camera-feed-placeholder {
+      background: repeating-linear-gradient(
+        45deg,
+        #0a0e15,
+        #0a0e15 10px,
+        #0c1118 10px,
+        #0c1118 20px
+      );
+      position: relative;
+    }
+    .camera-feed-placeholder::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.04) 50%, transparent 100%);
+      animation: scan 6s linear infinite;
+    }
+    @keyframes scan {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+  </style>
+</head>
+<body class="h-full bg-corp-bg text-corp-text font-sans flex flex-col select-none antialiased main-shell">
+
+  <!-- ========== TOPBAR (SOLO LECTURA) ========== -->
+  <header class="bg-corp-surface border-b border-corp-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0 min-h-[52px]">
+    <div class="flex items-center space-x-2 sm:space-x-3.5 min-w-0">
+      <div class="flex items-center space-x-2 sm:space-x-2.5">
+        <div class="w-7 h-7 rounded bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-corp-accent shrink-0">
+          <i class="fa-solid fa-shield-halved text-xs"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center flex-wrap gap-1">
+            <span class="font-semibold text-[10px] sm:text-xs text-corp-heading tracking-wide uppercase truncate">ARGUS URBAN INTELLIGENCE</span>
+            <span class="text-[9px] sm:text-[10px] px-1 py-0.5 rounded bg-slate-800 text-slate-300 font-mono font-medium border border-slate-700/60 whitespace-nowrap">C5-CDMX</span>
+          </div>
+          <span class="text-[9px] sm:text-[10px] block text-corp-muted font-sans font-medium truncate">Plataforma Central de Monitoreo Urbano • Modo Consulta</span>
+        </div>
+      </div>
+      <div class="h-5 w-px bg-corp-border mx-1 hidden xs:block"></div>
+      <div class="hidden lg:flex items-center space-x-2 text-xs font-mono text-corp-secondary">
+        <div class="flex items-center space-x-1.5 px-2 py-1 rounded bg-corp-subtle border border-corp-border text-[10px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-corp-success live-dot"></span>
+          <span class="text-corp-muted">ENLACE:</span><span class="text-slate-200">SAT-KH11</span>
+        </div>
+        <div class="flex items-center space-x-1.5 px-2 py-1 rounded bg-corp-subtle border border-corp-border text-[10px]">
+          <span class="text-corp-muted">LATENCIA:</span><span class="text-slate-200 font-medium">14ms</span>
+        </div>
+        <div class="flex items-center space-x-1.5 px-2 py-1 rounded bg-corp-subtle border border-corp-border text-[10px]">
+          <span class="text-corp-muted">NODOS:</span><span class="text-slate-200 font-medium">128/128</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-2 sm:space-x-3.5 shrink-0">
+      <div class="flex items-center px-2 py-1 rounded bg-red-950/40 border border-red-800/50 text-red-300 text-[10px] font-mono whitespace-nowrap pulse-danger">
+        <span class="w-1.5 h-1.5 rounded-full bg-corp-danger mr-1.5 live-dot"></span>
+        <span class="font-medium hidden xs:inline">INCIDENCIA NIVEL 2</span>
+        <span class="font-medium xs:hidden">ALERTA 2</span>
+      </div>
+      <div class="text-right font-mono hidden md:block text-[10px] leading-tight px-1">
+        <div class="text-slate-200 font-medium flex items-center justify-end space-x-1">
+          <span class="text-[9px] px-1 rounded bg-slate-800 text-corp-secondary">UTC</span>
+          <span id="zulu-clock">18:42:09Z</span>
+        </div>
+        <div class="text-[9px] text-corp-muted">LOCAL: <span id="local-clock">12:42:09</span> GMT-6</div>
+      </div>
+      <div class="h-5 w-px bg-corp-border hidden sm:block"></div>
+      <div class="flex items-center space-x-2">
+        <div class="text-right hidden sm:block">
+          <div class="text-[11px] text-slate-200 font-medium">Cmte. V. Navarro</div>
+          <div class="text-[9px] text-corp-muted font-sans">Turno A • Consulta</div>
+        </div>
+        <div class="w-7 h-7 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 text-[10px] font-medium shrink-0">
+          VN
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== CUERPO PRINCIPAL ========== -->
+  <div class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
+
+    <!-- ===== SIDEBAR IZQUIERDO (sectores y cámaras) ===== -->
+    <aside class="w-full lg:w-64 xl:w-72 border-b lg:border-b-0 lg:border-r border-corp-border bg-corp-surface flex flex-col shrink-0">
+      <!-- Búsqueda y filtros (solo visual, sin acción de filtrado real) -->
+      <div class="p-2 sm:p-3 border-b border-corp-border space-y-2">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-corp-muted"></i>
+          <input class="w-full bg-corp-bg border border-corp-border rounded px-8 py-1.5 text-xs text-slate-200 placeholder:text-corp-muted focus:outline-none focus:border-corp-border cursor-default font-sans" placeholder="Buscar sectores, cámaras o ID..." type="text" readonly tabindex="-1"/>
+        </div>
+        <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px]">
+          <div class="flex-1 py-1 px-1 sm:px-2 rounded bg-slate-800 text-corp-heading font-medium border border-slate-700 flex items-center justify-center space-x-1">
+            <i class="fa-solid fa-video text-[9px] text-corp-accent"></i><span class="hidden xs:inline">ÓPTICO</span><span class="xs:hidden">4K</span>
+          </div>
+          <div class="flex-1 py-1 px-1 sm:px-2 rounded bg-corp-subtle text-corp-secondary border border-corp-border flex items-center justify-center space-x-1">
+            <i class="fa-solid fa-fire-flame-simple text-[9px] text-slate-400"></i><span class="hidden xs:inline">TÉRMICO</span><span class="xs:hidden">IR</span>
+          </div>
+          <div class="flex-1 py-1 px-1 sm:px-2 rounded bg-corp-subtle text-corp-secondary border border-corp-border flex items-center justify-center space-x-1">
+            <i class="fa-solid fa-id-card text-[9px] text-slate-400"></i><span class="hidden xs:inline">LPR</span><span class="xs:hidden">LPR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sectores (estático) -->
+      <div class="flex-1 overflow-y-auto p-2 sm:p-3 space-y-3 hide-scrollbar">
+        <div>
+          <div class="flex items-center justify-between text-[10px] font-medium text-corp-muted mb-1.5 tracking-wide uppercase">
+            <span>Sectores Operativos</span>
+            <span class="text-corp-secondary font-mono text-[9px]">100%</span>
+          </div>
+          <div class="space-y-1">
+            <div class="w-full text-left p-2 rounded bg-red-950/20 border border-red-800/40 flex items-center justify-between">
+              <div class="flex items-center space-x-2 truncate">
+                <i class="fa-solid fa-shield text-corp-danger text-xs"></i>
+                <div class="truncate">
+                  <div class="text-[11px] sm:text-xs text-slate-100 font-medium truncate">Sector 01 // Centro</div>
+                  <div class="text-[9px] text-red-300/80 font-mono">1 evento crítico</div>
+                </div>
+              </div>
+              <span class="w-1.5 h-1.5 rounded-full bg-corp-danger shrink-0 live-dot"></span>
+            </div>
+            <div class="w-full text-left p-2 rounded bg-corp-subtle/60 flex items-center justify-between text-corp-secondary">
+              <div class="flex items-center space-x-2 truncate">
+                <i class="fa-solid fa-building text-slate-500 text-xs"></i>
+                <span class="text-[11px] sm:text-xs text-slate-300 truncate">Sector 02 // Financiero</span>
+              </div>
+              <span class="w-1.5 h-1.5 rounded-full bg-corp-success/70 shrink-0"></span>
+            </div>
+            <div class="w-full text-left p-2 rounded bg-corp-subtle/60 flex items-center justify-between text-corp-secondary">
+              <div class="flex items-center space-x-2 truncate">
+                <i class="fa-solid fa-industry text-slate-500 text-xs"></i>
+                <span class="text-[11px] sm:text-xs text-slate-300 truncate">Sector 03 // Industrial N.</span>
+              </div>
+              <span class="w-1.5 h-1.5 rounded-full bg-corp-success/70 shrink-0"></span>
+            </div>
+            <div class="w-full text-left p-2 rounded bg-corp-subtle/60 flex items-center justify-between text-corp-secondary">
+              <div class="flex items-center space-x-2 truncate">
+                <i class="fa-solid fa-warehouse text-slate-500 text-xs"></i>
+                <span class="text-[11px] sm:text-xs text-slate-300 truncate">Sector 04 // Logístico</span>
+              </div>
+              <span class="w-1.5 h-1.5 rounded-full bg-corp-success/70 shrink-0"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de cámaras del sector (solo indicador) -->
+        <div>
+          <div class="flex items-center justify-between text-[10px] font-medium text-corp-muted mb-1.5 tracking-wide uppercase">
+            <span>Cámaras Sector 01</span>
+            <span class="text-slate-400 font-mono text-[9px]">18</span>
+          </div>
+          <div class="space-y-1">
+            <div class="p-2 rounded bg-slate-800/80 border border-slate-700 flex items-center justify-between">
+              <div class="truncate">
+                <div class="text-[11px] sm:text-xs font-semibold text-corp-heading flex items-center space-x-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-corp-accent live-dot"></span>
+                  <span class="truncate">CAM-04 • Insurgentes Sur</span>
+                </div>
+                <div class="text-[9px] text-corp-muted font-mono pl-3">4K • 60 FPS • LPR</div>
+              </div>
+              <span class="text-[9px] font-mono text-corp-accent bg-sky-950/40 border border-sky-800/50 px-1 rounded whitespace-nowrap">VIVO</span>
+            </div>
+            <div class="p-2 rounded bg-corp-subtle/50 flex items-center justify-between text-corp-secondary">
+              <div class="truncate">
+                <div class="text-[11px] sm:text-xs text-slate-300 font-medium truncate">CAM-01 • Eje Central &amp; Juárez</div>
+                <div class="text-[9px] text-corp-muted font-mono">4K PTZ</div>
+              </div>
+              <span class="w-1.5 h-1.5 rounded-full bg-corp-success/70 shrink-0"></span>
+            </div>
+            <div class="p-2 rounded bg-corp-subtle/50 flex items-center justify-between text-corp-secondary">
+              <div class="truncate">
+                <div class="text-[11px] sm:text-xs text-slate-300 font-medium truncate">CAM-02 • Glorieta Insurgentes</div>
+                <div class="text-[9px] text-corp-muted font-mono">PTZ 360°</div>
+              </div>
+              <span class="w-1.5 h-1.5 rounded-full bg-corp-success/70 shrink-0"></span>
+            </div>
+            <div class="p-2 rounded bg-corp-subtle/50 flex items-center justify-between text-corp-secondary">
+              <div class="truncate">
+                <div class="text-[11px] sm:text-xs text-slate-300 font-medium truncate">CAM-03 • Reforma Sur</div>
+                <div class="text-[9px] text-corp-muted font-mono">FLIR IR</div>
+              </div>
+              <span class="w-1.5 h-1.5 rounded-full bg-corp-success/70 shrink-0"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros IA (estáticos) -->
+      <div class="p-2 sm:p-3 border-t border-corp-border bg-corp-subtle/40 space-y-1.5">
+        <span class="text-[9px] font-mono uppercase text-corp-muted block tracking-wide">Filtro IA (referencia)</span>
+        <div class="grid grid-cols-3 gap-1 sm:gap-1.5 text-[10px] font-medium">
+          <div class="py-1 px-1 rounded bg-corp-surface border border-corp-border text-slate-300 flex flex-col items-center">
+            <i class="fa-solid fa-car text-[10px] mb-0.5 text-slate-400"></i><span class="text-[9px]">Vehículos</span>
+          </div>
+          <div class="py-1 px-1 rounded bg-corp-surface border border-slate-600 text-slate-100 flex flex-col items-center">
+            <i class="fa-solid fa-person-walking text-[10px] mb-0.5 text-corp-accent"></i><span class="text-[9px]">Peatones</span>
+          </div>
+          <div class="py-1 px-1 rounded bg-corp-surface border border-corp-border text-slate-300 flex flex-col items-center">
+            <i class="fa-solid fa-motorcycle text-[10px] mb-0.5 text-slate-400"></i><span class="text-[9px]">Motos</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== CENTRO: FEED PRINCIPAL + CÁMARAS RESPONSIVE ===== -->
+    <main class="flex-1 flex flex-col bg-corp-bg overflow-y-auto p-2 sm:p-3 space-y-2 sm:space-y-3 min-h-0">
+
+      <!-- Banner de alerta (solo informativo) -->
+      <div class="p-2 sm:p-2.5 rounded bg-red-950/20 border border-red-800/40 flex items-center space-x-2 sm:space-x-3">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded bg-red-900/30 border border-red-700/50 flex items-center justify-center text-corp-danger shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-[10px] sm:text-xs"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center flex-wrap gap-1 sm:gap-2">
+            <span class="text-[10px] sm:text-xs font-semibold text-corp-heading tracking-wide">INFRACCIÓN PEATONAL &amp; VEHÍCULO DETENIDO</span>
+            <span class="px-1 py-0.2 rounded text-[8px] sm:text-[10px] font-mono bg-red-900/50 text-red-200 border border-red-700/40">LPR: 8XT-902</span>
+          </div>
+          <p class="text-[9px] sm:text-[11px] text-corp-secondary line-clamp-1">Av. Insurgentes &amp; Álvaro Obregón — Obstrucción de paso de cebra peatonal.</p>
+        </div>
+        <div class="hidden sm:flex items-center space-x-1 font-mono text-[10px] text-red-300/80 shrink-0">
+          <i class="fa-regular fa-clock"></i>
+          <span>18:41:52</span>
+        </div>
+      </div>
+
+      <!-- VISOR PRINCIPAL -->
+      <div class="relative bg-[#070b10] rounded border border-corp-border overflow-hidden flex flex-col flex-1 min-h-[240px] sm:min-h-[340px]">
+        <div class="absolute top-0 inset-x-0 p-1.5 sm:p-3 flex flex-wrap justify-between items-start gap-1 z-20 pointer-events-none">
+          <div class="bg-corp-surface/90 backdrop-blur-sm border border-corp-border px-1.5 sm:px-3 py-1 sm:py-1.5 rounded flex flex-wrap items-center gap-1 sm:gap-3 font-mono text-[9px] sm:text-xs max-w-full">
+            <div class="flex items-center space-x-1 sm:space-x-2">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-corp-danger live-dot"></span>
+              <span class="font-semibold text-slate-100 truncate">CAM-04 // INSURGENTES SUR [PTZ-4K]</span>
+            </div>
+            <span class="text-slate-600 hidden sm:inline">|</span>
+            <span class="text-corp-secondary text-[9px] sm:text-[11px] whitespace-nowrap">60.0 FPS • 18.4 Mbps</span>
+            <span class="text-slate-600 hidden xs:inline">|</span>
+            <span class="text-corp-accent text-[9px] sm:text-[11px] whitespace-nowrap">H.265</span>
+          </div>
+          <div class="bg-corp-surface/90 backdrop-blur-sm border border-corp-border px-1.5 sm:px-2 py-0.5 sm:py-1 rounded flex items-center space-x-1 font-mono text-[9px] sm:text-xs">
+            <span class="text-slate-200 font-medium">1x1</span>
+            <span class="text-slate-600">/</span>
+            <span class="text-corp-muted">2x2</span>
+            <span class="text-slate-600">/</span>
+            <span class="text-corp-muted">3x3</span>
+          </div>
+        </div>
+
+        <div class="relative flex-1 w-full h-full surveillance-grid flex items-center justify-center overflow-hidden bg-[#0A0E15]">
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-16 h-16 sm:w-24 sm:h-24 border border-slate-700/30 rounded-full flex items-center justify-center">
+              <div class="w-1 h-1 bg-slate-500/50 rounded-full"></div>
+            </div>
+          </div>
+          <!-- Caja IA 1 -->
+          <div class="absolute left-[37%] top-[33%] w-32 xs:w-40 sm:w-64 h-24 xs:h-32 sm:h-48 border border-red-500/80 bg-red-950/10 z-10">
+            <div class="absolute -top-5 sm:-top-6 left-0 bg-slate-900/90 border border-red-700/60 text-red-300 px-1 sm:px-2 py-0.5 text-[8px] sm:text-[10px] font-mono flex items-center space-x-1 rounded-t-sm shadow-sm">
+              <span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-red-500 live-dot"></span>
+              <span class="font-medium">SEDÁN // 8XT-902</span>
+              <span class="text-slate-400 hidden xs:inline">99.4%</span>
+            </div>
+            <div class="absolute bottom-0.5 right-0.5 sm:bottom-1 sm:right-1 font-mono text-[7px] sm:text-[9px] text-red-300 bg-slate-950/80 px-1 py-0.5 border border-red-900/50 rounded">
+              0 KM/H • OBSTRUCCIÓN
+            </div>
+          </div>
+          <!-- Caja IA 2 -->
+          <div class="absolute left-[24%] top-[40%] w-14 xs:w-16 sm:w-28 h-28 xs:h-36 sm:h-56 border border-amber-500/60 bg-amber-950/5 z-10">
+            <div class="absolute -top-4 sm:-top-5 left-0 bg-slate-900/90 border border-amber-600/50 text-amber-300 px-1 sm:px-1.5 py-0.2 text-[7px] sm:text-[9px] font-mono flex items-center space-x-1 rounded-t-sm">
+              <i class="fa-solid fa-person-walking text-[7px] sm:text-[8px]"></i><span>PEATÓN 98%</span>
+            </div>
+            <div class="absolute bottom-0.5 left-0.5 sm:bottom-1 sm:left-1 font-mono text-[7px] sm:text-[9px] text-amber-200/90 bg-slate-950/80 px-1 rounded">
+              RIESGO
+            </div>
+          </div>
+          <!-- Caja IA 3 -->
+          <div class="absolute right-[22%] top-[36%] w-24 xs:w-28 sm:w-48 h-20 xs:h-24 sm:h-36 border border-slate-500/40 bg-slate-800/10 z-10">
+            <div class="absolute -top-4 sm:-top-5 left-0 bg-slate-900/80 border border-slate-700 text-slate-300 px-1 sm:px-1.5 py-0.2 text-[7px] sm:text-[9px] font-mono rounded-t-sm">
+              VEHÍCULO #14 // 94.7%
+            </div>
+          </div>
+          <!-- Caja IA 4 -->
+          <div class="absolute left-[12%] top-[58%] w-14 xs:w-16 sm:w-24 h-16 xs:h-20 sm:h-28 border border-slate-500/40 bg-slate-800/10 z-10">
+            <div class="absolute -top-4 sm:-top-5 left-0 bg-slate-900/80 border border-slate-700 text-slate-300 px-1 sm:px-1.5 py-0.2 text-[7px] sm:text-[9px] font-mono rounded-t-sm">
+              MOTO // 91.1%
+            </div>
+          </div>
+          <!-- Coordenadas -->
+          <div class="absolute bottom-2 left-2 sm:bottom-4 sm:left-4 font-mono text-[8px] sm:text-[11px] text-slate-400 space-y-0.5 pointer-events-none bg-slate-950/60 backdrop-blur-sm p-1 sm:p-2 rounded border border-slate-800/70">
+            <div>COORD: 19°25'42.1"N • 99°09'55.4"W</div>
+            <div class="hidden sm:block">ELEV: 2,240 m • AZIMUT: 184° SE</div>
+            <div class="text-slate-300 text-[8px] sm:text-[10px]">SECTOR: CUAUHTÉMOC-01</div>
+          </div>
+          <div class="absolute top-10 sm:top-12 right-2 sm:right-4 font-mono text-[8px] sm:text-[10px] text-right pointer-events-none">
+            <span class="inline-flex items-center px-1 sm:px-2 py-0.5 rounded bg-slate-900/80 border border-slate-700 text-slate-300">
+              <span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-corp-success mr-1 live-dot"></span>
+              <span class="hidden xs:inline">YOLO-v10 TRACKING</span>
+              <span class="xs:hidden">YOLO-v10</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Barra inferior de estado (solo lectura) -->
+        <div class="bg-corp-surface border-t border-corp-border p-1.5 sm:p-2.5 flex flex-col space-y-1.5 sm:space-y-2 z-20 font-mono text-[9px] sm:text-xs">
+          <div class="flex items-center space-x-2 sm:space-x-3">
+            <span class="text-corp-accent font-semibold text-[9px] sm:text-[11px] flex items-center space-x-1 shrink-0">
+              <span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-corp-accent live-dot"></span><span>EN VIVO</span>
+            </span>
+            <div class="flex-1 relative flex items-center">
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
+                <div class="w-[92%] h-full bg-slate-400"></div>
+              </div>
+              <div class="absolute left-[92%] -translate-x-1/2 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-slate-200 rounded-full shadow border border-slate-700"></div>
+            </div>
+            <span class="text-corp-muted text-[9px] sm:text-[11px] whitespace-nowrap">18:42:09 / 18:42:09</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-1 pt-0.5">
+            <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 text-corp-muted text-[8px] sm:text-[10px]">
+              <span class="flex items-center space-x-1"><i class="fa-solid fa-circle text-[6px] text-red-400 live-dot"></i><span>REC</span></span>
+              <span class="text-slate-600">•</span>
+              <span class="flex items-center space-x-1"><i class="fa-solid fa-signal text-[8px]"></i><span>SEÑAL ESTABLE</span></span>
+              <span class="text-slate-600">•</span>
+              <span class="flex items-center space-x-1"><i class="fa-solid fa-lock text-[8px]"></i><span>AES-256</span></span>
+            </div>
+            <div class="flex items-center space-x-1 sm:space-x-2">
+              <span class="text-corp-muted text-[8px] sm:text-[10px] hidden sm:inline">ANÁLISIS:</span>
+              <span class="px-1 sm:px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 text-[8px] sm:text-[10px] font-mono flex items-center space-x-1">
+                <i class="fa-solid fa-car-side text-[8px] sm:text-[10px] text-corp-accent"></i>
+                <span class="hidden xs:inline">SEDÁN #32 (8XT-902)</span><span class="xs:hidden">8XT-902</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CÁMARAS EN GRID RESPONSIVE (MEJORADO) ===== -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+          <span class="text-[10px] sm:text-xs font-semibold text-corp-heading tracking-wide uppercase flex items-center space-x-1.5">
+            <i class="fa-solid fa-layer-group text-corp-accent text-[9px] sm:text-[11px]"></i>
+            <span>Cámaras Secundarias</span>
+          </span>
+          <span class="text-[9px] sm:text-[10px] font-mono text-corp-muted">3 ACTIVAS • 15 STANDBY</span>
+        </div>
+
+        <!-- Grid: 1 col en móvil, 2 en sm, 3 en lg -->
+        <div class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+          <!-- Cámara 1 -->
+          <div class="camera-card bg-corp-surface border border-corp-border rounded overflow-hidden flex flex-col">
+            <div class="p-1.5 sm:p-2 flex justify-between items-center text-[9px] sm:text-[11px] font-mono">
+              <div class="flex items-center space-x-1 truncate">
+                <span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-corp-success live-dot shrink-0"></span>
+                <span class="text-slate-200 font-medium truncate">CAM-01 • Eje Central</span>
+              </div>
+              <span class="text-[8px] sm:text-[9px] text-corp-muted px-1 rounded bg-corp-subtle border border-corp-border whitespace-nowrap">4K</span>
+            </div>
+            <div class="camera-feed-placeholder flex-1 min-h-[80px] sm:min-h-[100px] flex items-center justify-center">
+              <div class="text-center space-y-0.5 relative z-10">
+                <i class="fa-solid fa-video text-slate-500 text-lg sm:text-xl"></i>
+                <div class="text-[8px] sm:text-[9px] text-corp-muted font-sans">1080p • 60 FPS</div>
+              </div>
+            </div>
+            <div class="p-1.5 sm:p-2 flex justify-between items-center text-[8px] sm:text-[9px] font-mono text-corp-muted border-t border-corp-border">
+              <span>Lat: 19.4326° N</span>
+              <span class="text-corp-success/80">● EN LÍNEA</span>
+            </div>
+          </div>
+
+          <!-- Cámara 2 -->
+          <div class="camera-card bg-corp-surface border border-corp-border rounded overflow-hidden flex flex-col">
+            <div class="p-1.5 sm:p-2 flex justify-between items-center text-[9px] sm:text-[11px] font-mono">
+              <div class="flex items-center space-x-1 truncate">
+                <span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-corp-success live-dot shrink-0"></span>
+                <span class="text-slate-200 font-medium truncate">CAM-02 • Glorieta</span>
+              </div>
+              <span class="text-[8px] sm:text-[9px] text-corp-muted px-1 rounded bg-corp-subtle border border-corp-border whitespace-nowrap">PTZ</span>
+            </div>
+            <div class="camera-feed-placeholder flex-1 min-h-[80px] sm:min-h-[100px] flex items-center justify-center">
+              <div class="text-center space-y-0.5 relative z-10">
+                <i class="fa-solid fa-arrows-spin text-slate-500 text-lg sm:text-xl"></i>
+                <div class="text-[8px] sm:text-[9px] text-corp-muted font-sans">PTZ 360°</div>
+              </div>
+            </div>
+            <div class="p-1.5 sm:p-2 flex justify-between items-center text-[8px] sm:text-[9px] font-mono text-corp-muted border-t border-corp-border">
+              <span>Lat: 19.4331° N</span>
+              <span class="text-corp-success/80">● EN LÍNEA</span>
+            </div>
+          </div>
+
+          <!-- Cámara 3 -->
+          <div class="camera-card bg-corp-surface border border-corp-border rounded overflow-hidden flex flex-col xs:col-span-2 lg:col-span-1">
+            <div class="p-1.5 sm:p-2 flex justify-between items-center text-[9px] sm:text-[11px] font-mono">
+              <div class="flex items-center space-x-1 truncate">
+                <span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-amber-400 live-dot shrink-0"></span>
+                <span class="text-slate-200 font-medium truncate">CAM-03 • Reforma</span>
+              </div>
+              <span class="text-[8px] sm:text-[9px] text-amber-400/90 px-1 rounded bg-amber-950/30 border border-amber-800/40 whitespace-nowrap">IR</span>
+            </div>
+            <div class="camera-feed-placeholder flex-1 min-h-[80px] sm:min-h-[100px] flex items-center justify-center">
+              <div class="text-center space-y-0.5 relative z-10">
+                <i class="fa-solid fa-temperature-half text-slate-500 text-lg sm:text-xl"></i>
+                <div class="text-[8px] sm:text-[9px] text-corp-muted font-sans">Térmico FLIR</div>
+              </div>
+            </div>
+            <div class="p-1.5 sm:p-2 flex justify-between items-center text-[8px] sm:text-[9px] font-mono text-corp-muted border-t border-corp-border">
+              <span>Temp: 21.4°C</span>
+              <span class="text-amber-400/80">● IR ACTIVO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== SIDEBAR DERECHO (incidentes + mapa) ===== -->
+    <aside class="w-full lg:w-72 xl:w-80 border-t lg:border-t-0 lg:border-l border-corp-border bg-corp-surface flex flex-col shrink-0">
+      <!-- Incidentes -->
+      <div class="flex flex-col max-h-[50vh] lg:max-h-full lg:flex-1 lg:min-h-0">
+        <div class="p-2 sm:p-3 border-b border-corp-border flex items-center justify-between">
+          <div class="flex items-center space-x-1.5">
+            <i class="fa-solid fa-shield-virus text-[10px] sm:text-xs text-corp-secondary"></i>
+            <span class="text-[10px] sm:text-xs font-semibold text-corp-heading tracking-wide uppercase">Registro de Incidentes</span>
+          </div>
+          <span class="px-1 py-0.5 rounded text-[8px] sm:text-[10px] bg-slate-800 text-slate-300 font-mono border border-slate-700">HISTÓRICO</span>
+        </div>
+        <div class="flex-1 overflow-y-auto p-2 sm:p-3 space-y-1.5 sm:space-y-2 text-[10px] sm:text-xs hide-scrollbar">
+          <div class="p-2 rounded bg-corp-subtle border-l-2 border-red-500 border-y border-r border-corp-border space-y-1">
+            <div class="flex justify-between items-start gap-1">
+              <span class="text-[9px] sm:text-[11px] font-semibold text-slate-100 uppercase tracking-tight">Cruce peatonal bloqueado</span>
+              <span class="text-[8px] sm:text-[10px] font-mono text-corp-muted shrink-0">18:41:52</span>
+            </div>
+            <p class="text-[9px] sm:text-[11px] text-corp-secondary leading-snug line-clamp-2">Sector 01 // Insurgentes. Vehículo 8XT-902 detenido sobre paso de cebra.</p>
+            <div class="flex items-center justify-between pt-1 border-t border-corp-border/60 text-[8px] sm:text-[10px]">
+              <span class="text-red-400 font-mono font-medium">Severidad: Alta</span>
+              <span class="text-corp-muted font-mono">8XT-902</span>
+            </div>
+          </div>
+          <div class="p-2 rounded bg-corp-subtle border-l-2 border-amber-500 border-y border-r border-corp-border space-y-1">
+            <div class="flex justify-between items-start gap-1">
+              <span class="text-[9px] sm:text-[11px] font-semibold text-slate-100 uppercase tracking-tight">Cruce con luz roja (LPR)</span>
+              <span class="text-[8px] sm:text-[10px] font-mono text-corp-muted shrink-0">18:38:14</span>
+            </div>
+            <p class="text-[9px] sm:text-[11px] text-corp-secondary leading-snug line-clamp-2">Sector 02 // Balderas. Infracción registrada por cámara de fotocívica.</p>
+            <div class="flex items-center justify-between pt-1 border-t border-corp-border/60 text-[8px] sm:text-[10px]">
+              <span class="text-amber-400 font-mono font-medium">Severidad: Media</span>
+              <span class="text-corp-muted font-mono">Folio #8841</span>
+            </div>
+          </div>
+          <div class="p-2 rounded bg-corp-subtle border-l-2 border-slate-500 border-y border-r border-corp-border space-y-1">
+            <div class="flex justify-between items-start gap-1">
+              <span class="text-[9px] sm:text-[11px] font-semibold text-slate-100 uppercase tracking-tight">Invasión carril confinado</span>
+              <span class="text-[8px] sm:text-[10px] font-mono text-corp-muted shrink-0">18:35:01</span>
+            </div>
+            <p class="text-[9px] sm:text-[11px] text-corp-secondary leading-snug line-clamp-2">Sector 04 // Reforma Norte. Autobús Metrobús obstruido por vehículo ligero.</p>
+            <div class="flex items-center justify-between pt-1 border-t border-corp-border/60 text-[8px] sm:text-[10px]">
+              <span class="text-corp-muted font-mono">Severidad: Baja</span>
+              <span class="text-slate-400">Procesado IA</span>
+            </div>
+          </div>
+          <div class="p-1.5 sm:p-2 rounded bg-corp-subtle border-l-2 border-emerald-500/80 border-y border-r border-corp-border space-y-0.5">
+            <div class="flex justify-between text-[9px] sm:text-[11px]">
+              <span class="text-slate-200 font-medium">Rotación de Cifrado</span>
+              <span class="text-[8px] sm:text-[10px] font-mono text-corp-muted">18:30:00</span>
+            </div>
+            <p class="text-[8px] sm:text-[10px] text-corp-muted">Llaves AES-256 renovadas en 128 nodos.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mapa GIS -->
+      <div class="p-2 sm:p-3 border-t border-corp-border bg-corp-subtle/30 flex flex-col space-y-1.5 sm:space-y-2">
+        <div class="flex justify-between items-center text-[10px] sm:text-xs">
+          <span class="font-semibold text-slate-200 flex items-center space-x-1">
+            <i class="fa-solid fa-map-location-dot text-corp-accent text-[9px] sm:text-[11px]"></i>
+            <span>Plano GIS Táctico</span>
+          </span>
+          <span class="text-[8px] sm:text-[10px] font-mono text-corp-muted">Radio 3.5 km</span>
+        </div>
+        <div class="relative w-full h-28 sm:h-40 vector-dark-map rounded border border-corp-border overflow-hidden">
+          <svg class="absolute inset-0 w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg">
+            <path d="M-10,30 Q120,60 280,40" fill="none" stroke="#94A3B8" stroke-width="2"/>
+            <path d="M40,-10 L80,180" fill="none" stroke="#94A3B8" stroke-width="2"/>
+            <path d="M140,0 L180,180" fill="none" stroke="#64748B" stroke-dasharray="4" stroke-width="1.5"/>
+            <path d="M0,120 L300,100" fill="none" stroke="#94A3B8" stroke-width="2"/>
+            <path d="M220,-10 L210,180" fill="none" stroke="#64748B" stroke-width="1"/>
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-full border border-slate-700/30"></div>
+            <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full border border-slate-700/40"></div>
+          </div>
+          <div class="absolute top-[42%] left-[58%] flex items-center justify-center">
+            <span class="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-red-500/20 animate-ping absolute"></span>
+            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-500 border border-slate-100 z-10"></span>
+            <div class="absolute -top-5 sm:-top-6 whitespace-nowrap bg-slate-900 border border-slate-700 text-slate-200 font-mono text-[7px] sm:text-[9px] px-1 py-0.5 rounded shadow">CAM-04 [ALERTA]</div>
+          </div>
+          <div class="absolute top-[28%] left-[28%]">
+            <span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-slate-300 block"></span>
+          </div>
+          <div class="absolute bottom-[35%] left-[24%]">
+            <span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-slate-300 block"></span>
+          </div>
+          <div class="absolute top-[60%] right-[30%]">
+            <span class="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-slate-300 block"></span>
+          </div>
+          <div class="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 text-[7px] sm:text-[9px] font-mono text-corp-muted bg-slate-950/70 px-1 py-0.5 rounded border border-slate-800">
+            N 00° • CUAUHTÉMOC
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 sm:gap-2 pt-0.5 font-sans text-[9px] sm:text-[11px] text-corp-muted">
+          <div class="py-1 px-1.5 rounded bg-corp-surface border border-corp-border flex items-center justify-center space-x-1">
+            <i class="fa-solid fa-phone text-[8px] sm:text-[10px] text-corp-accent"></i><span>C5 / 911</span>
+          </div>
+          <div class="py-1 px-1.5 rounded bg-corp-surface border border-corp-border flex items-center justify-center space-x-1">
+            <i class="fa-solid fa-user-shield text-[8px] sm:text-[10px] text-corp-secondary"></i><span>PROTOCOLO</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="border-t border-corp-border bg-corp-surface px-2 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-1 text-[8px] sm:text-[11px] font-mono text-corp-muted z-30 shrink-0">
+    <div class="flex items-center space-x-1.5 sm:space-x-3 flex-wrap">
+      <span class="text-slate-400 font-medium">SISTEMA C5 // USO EXCLUSIVO</span>
+      <span class="text-slate-600 hidden xs:inline">•</span>
+      <span class="hidden sm:inline">TERMINAL: C5-MX-09-HQ</span>
+      <span class="text-slate-600 hidden sm:inline">•</span>
+      <span class="hidden md:inline">LEY DE SEGURIDAD VIAL CDMX</span>
+    </div>
+    <div class="flex items-center space-x-2 sm:space-x-4">
+      <span class="text-slate-400 hidden sm:inline">TLS 1.3 / AES-256</span>
+      <span class="text-slate-400">ARGUS v4.89 • MODO CONSULTA</span>
+    </div>
+  </footer>
+
+  <!-- ========== SCRIPT SOLO RELOJ ========== -->
+  <script>
+    (function() {
+      function updateClocks() {
+        const now = new Date();
+        const utcH = String(now.getUTCHours()).padStart(2, '0');
+        const utcM = String(now.getUTCMinutes()).padStart(2, '0');
+        const utcS = String(now.getUTCSeconds()).padStart(2, '0');
+        const zulu = document.getElementById('zulu-clock');
+        if (zulu) zulu.textContent = `${utcH}:${utcM}:${utcS}Z`;
+
+        const local = new Date(now.getTime() - 6 * 3600 * 1000);
+        const lH = String(local.getUTCHours()).padStart(2, '0');
+        const lM = String(local.getUTCMinutes()).padStart(2, '0');
+        const lS = String(local.getUTCSeconds()).padStart(2, '0');
+        const localEl = document.getElementById('local-clock');
+        if (localEl) localEl.textContent = `${lH}:${lM}:${lS}`;
+      }
+      setInterval(updateClocks, 1000);
+      updateClocks();
+    })();
+  </script>
+</body>
+</html>
