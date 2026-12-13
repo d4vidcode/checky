@@ -1,154 +1,59 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import Hls from 'hls.js';
+import type { Camera } from '@/lib/camera-types';
 
-const cameras = [
-  {
-    id: 'gallinazos',
-    group: 'Panamericana Norte',
-    name: 'Paradero Gallinazos',
-    location: 'Km 26+800, Panamericana Norte, Puente Piedra',
-    url: 'https://live.smartechlatam.online/claro/gallinazos/index.m3u8',
-  },
-  {
-    id: 'escuela_pnp',
-    group: 'Panamericana Norte',
-    name: 'Paradero Escuela PNP',
-    location: 'Km 26+300, Panamericana Norte, Puente Piedra',
-    url: 'https://live.smartechlatam.online/claro/escuela_pnp/index.m3u8',
-  },
-  {
-    id: 'prolongaciontacna',
-    group: 'Rímac',
-    name: 'Av. Prol. Tacna',
-    location: 'Cuadra 01 - Rímac',
-    url: 'https://live.smartechlatam.online/claro/prolongaciontacna/index.m3u8',
-  },
-  {
-    id: 'lamarina',
-    group: 'Pueblo Libre',
-    name: 'Av. La Marina',
-    location: 'Cuadra 7 - Pueblo Libre',
-    url: 'https://live.smartechlatam.online/claro/lamarina/index.m3u8',
-  },
-  {
-    id: 'avfaustinocarrion',
-    group: 'Jesús María',
-    name: 'Av. José Faustino Sanchez Carrión',
-    location: 'Con Av. Punta del Este - Jesús María',
-    url: 'https://live.smartechlatam.online/claro/avfaustinocarrion/index.m3u8',
-  },
-  {
-    id: 'paseodelarepublica',
-    group: 'Lince',
-    name: 'Av. Paseo de la República',
-    location: 'No. 1786 cruce con avenida Canadá - Lince',
-    url: 'https://live.smartechlatam.online/claro/paseodelarepublica/index.m3u8',
-  },
-  {
-    id: 'brasilconjavierprado',
-    group: 'Magdalena',
-    name: 'Av. Brasil',
-    location: 'Cuadra 32 con Javier Prado - Magdalena',
-    url: 'https://live.smartechlatam.online/claro/brasilconjavierprado/index.m3u8',
-  },
-  {
-    id: 'ejercitoconsalaverry',
-    group: 'Magdalena',
-    name: 'Av. Del Ejército',
-    location: 'Con Av. Salaverry - Magdalena',
-    url: 'https://live.smartechlatam.online/claro/ejercitoconsalaverry/index.m3u8',
-  },
-  {
-    id: 'ejercito',
-    group: 'Miraflores',
-    name: 'Av. Del Ejército',
-    location: 'Cuadra 12 - Miraflores',
-    url: 'https://live.smartechlatam.online/claro/ejercito/index.m3u8',
-  },
-  {
-    id: 'angamos',
-    group: 'Surquillo',
-    name: 'Av. Angamos Oeste',
-    location: 'Cuadra 20 cruce con Pasaje Capitán Romano - Surquillo',
-    url: 'https://live.smartechlatam.online/claro/angamos/index.m3u8',
-  },
-  {
-    id: 'republicapanama',
-    group: 'Surquillo',
-    name: 'Av. República de Panamá',
-    location: 'Cuadra 39 cruce con pasaje Vicuña - Surquillo',
-    url: 'https://live.smartechlatam.online/claro/republicapanama/index.m3u8',
-  },
-  {
-    id: 'javierprado',
-    group: 'Santiago de Surco',
-    name: 'Av. Javier Prado Este',
-    location: 'Cuadra 45 (Grifo Primax) - Surco',
-    url: 'https://live.smartechlatam.online/claro/javierprado/index.m3u8',
-  },
-  {
-    id: 'derby',
-    group: 'Santiago de Surco',
-    name: 'Av. El Derby',
-    location: 'Altura de la puerta No. 3 del Jockey Club del Perú - Surco',
-    url: 'https://live.smartechlatam.online/claro/derby/index.m3u8',
-  },
-  {
-    id: 'panamericana_surco',
-    group: 'Santiago de Surco',
-    name: 'Panamericana Sur',
-    location: 'Puente Atocongo, Torre Unipolar - Surco',
-    url: 'https://live.smartechlatam.online/claro/panamericana/index.m3u8',
-  },
-  {
-    id: 'panamericana_peaje1',
-    group: 'Villa El Salvador',
-    name: 'Peaje Villa',
-    location: 'Km. 19.5 Panamericana Sur, Villa El Salvador',
-    url: 'https://live.smartechlatam.online/claro/panamericana_peaje1/index.m3u8',
-  },
-  {
-    id: 'domo_punta_negra',
-    group: 'Panamericana Sur',
-    name: 'Peaje Punta Negra',
-    location: 'Km 48, Panamericana Sur, Punta Negra',
-    url: 'https://live.smartechlatam.online/claro/domo_punta_negra/index.m3u8',
-  },
-  {
-    id: 'domo_quebrada_seca',
-    group: 'Panamericana Sur',
-    name: 'Domo Quebrada Seca',
-    location: 'Km 40, Panamericana Sur, Punta Hermosa',
-    url: 'https://live.smartechlatam.online/claro/domo_quebrada_seca/index.m3u8',
-  },
-  {
-    id: 'plaza_villa',
-    group: 'Panamericana Sur',
-    name: 'Peaje Plaza Villa',
-    location: 'Km 30, Panamericana Sur, Villa El Salvador',
-    url: 'https://live.smartechlatam.online/claro/plaza_villa/index.m3u8',
-  },
-  {
-    id: 'epass_villa',
-    group: 'Panamericana Sur',
-    name: 'Peaje Epass Villa',
-    location: 'Km 30, Panamericana Sur, Villa El Salvador',
-    url: 'https://live.smartechlatam.online/claro/epass_villa/index.m3u8',
-  },
-];
 
-function CameraPreview({ camera, onClick }: { camera: typeof cameras[0]; onClick: () => void }) {
+
+const SIDEBAR_LIST = 'grid grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:flex-col xl:gap-1';
+
+function LiveBadge() {
+  return (
+    <span className="absolute left-1 top-1 z-10 flex items-center gap-1 rounded border border-sky-800/70 bg-black/80 px-1 py-0.5 font-mono text-[7px] font-semibold uppercase tracking-wide text-corp-accent">
+      <span className="h-1 w-1 rounded-full bg-corp-success live-dot"></span>
+      En vivo
+    </span>
+  );
+}
+
+function CameraPreview({
+  camera,
+  active,
+  onClick,
+  variant = 'row',
+}: {
+  camera: Camera;
+  active: boolean;
+  onClick: () => void;
+  variant?: 'row' | 'tile';
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const [inView, setInView] = useState(() => typeof IntersectionObserver === 'undefined');
   const [loaded, setLoaded] = useState(false);
+
+  // Solo descargamos la previsualización cuando la tarjeta entra en pantalla.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? false),
+      { rootMargin: '200px 0px' }
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !inView) return;
 
-    const src = camera.url;
+    setLoaded(false);
 
     if (Hls.isSupported()) {
       const hls = new Hls({
@@ -158,24 +63,31 @@ function CameraPreview({ camera, onClick }: { camera: typeof cameras[0]; onClick
         maxMaxBufferLength: 20,
       });
       hlsRef.current = hls;
-      
+
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         setLoaded(true);
         video.play().catch(() => {});
       });
-      
-      hls.on(Hls.Events.ERROR, () => {
-        setLoaded(false);
+
+      hls.on(Hls.Events.ERROR, (event, data) => {
+        if (data.fatal) setLoaded(false);
       });
-      
-      hls.loadSource(src);
+
+      hls.loadSource(camera.url);
       hls.attachMedia(video);
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = src;
-      video.addEventListener('loadedmetadata', () => {
+      video.src = camera.url;
+      const onMetadata = () => {
         setLoaded(true);
         video.play().catch(() => {});
-      }, { once: true });
+      };
+      video.addEventListener('loadedmetadata', onMetadata, { once: true });
+
+      return () => {
+        video.removeEventListener('loadedmetadata', onMetadata);
+        video.removeAttribute('src');
+        video.load();
+      };
     }
 
     return () => {
@@ -184,49 +96,166 @@ function CameraPreview({ camera, onClick }: { camera: typeof cameras[0]; onClick
         hlsRef.current = null;
       }
     };
-  }, [camera.url]);
+  }, [camera.url, inView]);
+
+  if (variant === 'tile') {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={active}
+        title={`${camera.name} — ${camera.location}`}
+        className={`group relative flex h-full min-h-[104px] w-full flex-col overflow-hidden rounded-lg border text-left transition-colors aspect-video xl:aspect-auto ${
+          active
+            ? 'border-sky-600/80 bg-sky-950/40'
+            : 'border-corp-border bg-black hover:border-slate-500'
+        }`}
+      >
+        <video
+          ref={videoRef}
+          className="absolute inset-0 h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
+          muted
+          playsInline
+          autoPlay
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
+
+        {!loaded && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/70">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-corp-accent"></span>
+          </div>
+        )}
+
+        <span className="absolute right-1.5 top-1.5 z-10 flex items-center gap-1 rounded border border-black/60 bg-black/70 px-1 py-0.5 font-mono text-[7px] font-semibold uppercase tracking-wide text-corp-accent">
+          <span className="h-1 w-1 rounded-full bg-corp-success live-dot"></span>
+          En vivo
+        </span>
+
+        <div className="relative z-10 mt-auto w-full p-2">
+          <div className="truncate text-[11px] font-semibold text-slate-100">{camera.name}</div>
+          <div className="truncate font-mono text-[9px] text-slate-300/90">
+            {camera.location || 'Sin ubicación'}
+          </div>
+          <span className="mt-1 inline-flex max-w-full items-center rounded border border-white/15 bg-black/60 px-1 py-px font-mono text-[8px] uppercase tracking-wide text-corp-accent backdrop-blur-sm">
+            <span className="truncate">{camera.group}</span>
+          </span>
+        </div>
+      </button>
+    );
+  }
 
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="group bg-corp-surface border border-corp-border rounded overflow-hidden text-left hover:border-slate-600 hover:bg-corp-subtle transition-all"
+      aria-pressed={active}
+      title={`${camera.name} — ${camera.location}`}
+      className={`group relative flex w-full flex-col overflow-hidden rounded-lg border text-left transition-colors xl:flex-row xl:items-center xl:gap-2 xl:p-1.5 ${
+        active
+          ? 'border-sky-700/80 bg-sky-950/30'
+          : 'border-corp-border bg-corp-subtle/40 hover:border-slate-600 hover:bg-corp-subtle'
+      }`}
     >
-      <div className="p-2 flex items-start justify-between gap-2">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center space-x-1.5 mb-0.5">
-            <span className="w-1 h-1 rounded-full bg-corp-success live-dot"></span>
-            <span className="text-[11px] font-semibold text-slate-200 truncate group-hover:text-corp-heading">{camera.name}</span>
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-black xl:w-24 xl:rounded">
+        <video ref={videoRef} className="h-full w-full object-cover" muted playsInline autoPlay />
+        {!loaded && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/70">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-corp-accent"></span>
           </div>
-          <div className="text-[9px] text-corp-muted font-mono truncate">{camera.location}</div>
-        </div>
-        <span className="flex-shrink-0 px-1.5 py-0.5 rounded text-[8px] font-mono bg-slate-800 text-corp-secondary border border-slate-700">{camera.group}</span>
+        )}
+        {active && <LiveBadge />}
       </div>
-      <div className="px-2 pb-2">
-        <div className="relative w-full h-20 bg-black rounded border border-slate-800 overflow-hidden">
-          <video
-            ref={videoRef}
-            className="w-full h-full object-cover"
-            muted
-            playsInline
-            autoPlay
-          />
-          {!loaded && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-              <div className="w-1.5 h-1.5 bg-corp-accent rounded-full animate-pulse"></div>
-            </div>
-          )}
+
+      <div className="min-w-0 flex-1 p-1.5 xl:p-0 xl:pr-1">
+        <div className="flex items-center gap-1.5">
+          <span
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+              active ? 'bg-corp-accent live-dot' : 'bg-corp-success/70'
+            }`}
+          ></span>
+          <span
+            className={`truncate text-[11px] font-semibold ${
+              active ? 'text-corp-heading' : 'text-slate-300 group-hover:text-corp-heading'
+            }`}
+          >
+            {camera.name}
+          </span>
         </div>
+        <div className="truncate font-mono text-[9px] text-corp-muted">{camera.location}</div>
+        <span className="mt-0.5 inline-flex max-w-full items-center rounded border border-corp-border bg-corp-subtle px-1 py-px font-mono text-[8px] uppercase tracking-wide text-corp-secondary">
+          <span className="truncate">{camera.group}</span>
+        </span>
+      </div>
+    </button>
+  );
+}
+
+function ExternalPreview({ active, onClick }: { active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`group relative flex w-full flex-col overflow-hidden rounded-lg border text-left transition-colors xl:flex-row xl:items-center xl:gap-2 xl:p-1.5 ${
+        active
+          ? 'border-cyan-700/80 bg-cyan-950/25'
+          : 'border-corp-border bg-corp-subtle/40 hover:border-slate-600 hover:bg-corp-subtle'
+      }`}
+    >
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-black xl:w-24 xl:rounded">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://embed.skylinewebcams.com/img/3115.jpg"
+          alt="Lima - Miraflores, SkylineWebcams"
+          className="h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+        <span className="absolute bottom-1 left-1 z-10 rounded bg-black/80 px-1 py-0.5 font-mono text-[7px] uppercase tracking-wide text-cyan-300">
+          Skyline
+        </span>
+        {active && (
+          <span className="absolute left-1 top-1 z-10 flex items-center gap-1 rounded border border-cyan-800/70 bg-black/80 px-1 py-0.5 font-mono text-[7px] font-semibold uppercase tracking-wide text-cyan-400">
+            <span className="h-1 w-1 rounded-full bg-cyan-400 live-dot"></span>
+            En vivo
+          </span>
+        )}
+      </div>
+
+      <div className="min-w-0 flex-1 p-1.5 xl:p-0 xl:pr-1">
+        <div className="flex items-center gap-1.5">
+          <span
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+              active ? 'bg-cyan-400 live-dot' : 'bg-cyan-400/70'
+            }`}
+          ></span>
+          <span
+            className={`truncate text-[11px] font-semibold ${
+              active ? 'text-corp-heading' : 'text-slate-300 group-hover:text-corp-heading'
+            }`}
+          >
+            Lima - Miraflores
+          </span>
+        </div>
+        <div className="truncate font-mono text-[9px] text-corp-muted">SkylineWebcams</div>
+        <span className="mt-0.5 inline-flex max-w-full items-center rounded border border-cyan-900/70 bg-cyan-950/40 px-1 py-px font-mono text-[8px] uppercase tracking-wide text-cyan-400">
+          <span className="truncate">Proxy externo</span>
+        </span>
       </div>
     </button>
   );
 }
 
 export default function Home() {
-  const [leftMenuOpen, setLeftMenuOpen] = useState(false);
-  const [selectedCamera, setSelectedCamera] = useState(cameras[3]);
+  const [cameras, setCameras] = useState<Camera[]>([]);
+  const [camerasLoading, setCamerasLoading] = useState(true);
+  const [camerasError, setCamerasError] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [showExternal, setShowExternal] = useState(false);
+  const [now, setNow] = useState<Date | null>(null);
+  const [resolution, setResolution] = useState<string | null>(null);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const externalVideoRef = useRef<HTMLVideoElement>(null);
@@ -234,9 +263,80 @@ export default function Home() {
   const [externalLoading, setExternalLoading] = useState(true);
   const [externalError, setExternalError] = useState(false);
 
+  const selectedCamera = useMemo(
+    () => cameras.find((camera) => camera.id === selectedId) ?? cameras[0] ?? null,
+    [cameras, selectedId]
+  );
+  const selectedUrl = selectedCamera?.url ?? null;
+
   useEffect(() => {
+    const tick = () => setNow(new Date());
+    const timer = setInterval(tick, 1000);
+    const frame = requestAnimationFrame(tick);
+
+    return () => {
+      clearInterval(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // Resolución real del stream activo (se lee del elemento <video>)
+  useEffect(() => {
+    const read = () => {
+      const video = showExternal ? externalVideoRef.current : videoRef.current;
+      setResolution(
+        video && video.videoWidth > 0 ? `${video.videoWidth}×${video.videoHeight}` : null
+      );
+    };
+
+    read();
+    const timer = window.setInterval(read, 2000);
+
+    return () => window.clearInterval(timer);
+  }, [showExternal, selectedUrl]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadCameras = async () => {
+      try {
+        const res = await fetch('/api/cameras', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se pudo cargar el listado');
+        const data = (await res.json()) as { cameras?: Camera[] };
+        if (cancelled) return;
+        setCameras(Array.isArray(data.cameras) ? data.cameras : []);
+        setCamerasError(false);
+      } catch {
+        if (!cancelled) setCamerasError(true);
+      } finally {
+        if (!cancelled) setCamerasLoading(false);
+      }
+    };
+
+    void loadCameras();
+
+    const onFocus = () => {
+      void loadCameras();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void loadCameras();
+    };
+
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (showExternal) return;
+
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !selectedUrl) return;
 
     setIsLoading(true);
     setHasError(false);
@@ -246,7 +346,7 @@ export default function Home() {
       hlsRef.current = null;
     }
 
-    const src = selectedCamera.url;
+    const src = selectedUrl;
 
     if (Hls.isSupported()) {
       const hls = new Hls({
@@ -254,14 +354,14 @@ export default function Home() {
         lowLatencyMode: true,
       });
       hlsRef.current = hls;
-      
+
       hls.on(Hls.Events.ERROR, (event, data) => {
         if (data.fatal) {
           setHasError(true);
           setIsLoading(false);
         }
       });
-      
+
       hls.loadSource(src);
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -289,7 +389,7 @@ export default function Home() {
         hlsRef.current = null;
       }
     };
-  }, [selectedCamera]);
+  }, [selectedUrl, showExternal]);
 
   useEffect(() => {
     const video = externalVideoRef.current;
@@ -309,27 +409,27 @@ export default function Home() {
         lowLatencyMode: true,
       });
       externalHlsRef.current = hls;
-      
+
       hls.on(Hls.Events.ERROR, (event, data) => {
         if (data.fatal) {
           setExternalError(true);
           setExternalLoading(false);
         }
       });
-      
-      hls.loadSource("/api/skyline/m3u8");
+
+      hls.loadSource('/api/skyline/m3u8');
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         setExternalLoading(false);
         video.play().catch(() => {});
       });
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = "/api/skyline/m3u8";
-      video.addEventListener("loadedmetadata", () => {
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = '/api/skyline/m3u8';
+      video.addEventListener('loadedmetadata', () => {
         setExternalLoading(false);
         video.play().catch(() => {});
       }, { once: true });
-      video.addEventListener("error", () => {
+      video.addEventListener('error', () => {
         setExternalError(true);
         setExternalLoading(false);
       }, { once: true });
@@ -346,471 +446,524 @@ export default function Home() {
     };
   }, [showExternal]);
 
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.innerHTML = `
-      (function() {
-        function updateClocks() {
-          const now = new Date();
-          const utcH = String(now.getUTCHours()).padStart(2, '0');
-          const utcM = String(now.getUTCMinutes()).padStart(2, '0');
-          const utcS = String(now.getUTCSeconds()).padStart(2, '0');
-          const zulu = document.getElementById('zulu-clock');
-          if (zulu) zulu.textContent = utcH + ':' + utcM + ':' + utcS + 'Z';
+  const selectCamera = (camera: Camera) => {
+    setSelectedId(camera.id);
+    setShowExternal(false);
+  };
 
-          const local = new Date(now.getTime() - 5 * 3600 * 1000);
-          const lH = String(local.getUTCHours()).padStart(2, '0');
-          const lM = String(local.getUTCMinutes()).padStart(2, '0');
-          const lS = String(local.getUTCSeconds()).padStart(2, '0');
-          const localEl = document.getElementById('local-clock');
-          if (localEl) localEl.textContent = lH + ':' + lM + ':' + lS;
-        }
-        setInterval(updateClocks, 1000);
-        updateClocks();
-      })();
-    `;
-    document.body.appendChild(script);
-    return () => {
-      document.body.removeChild(script);
-    };
-  }, []);
+  const selectExternal = () => {
+    setShowExternal(true);
+  };
 
-  const groupedCameras = cameras.reduce((acc, camera) => {
-    if (!acc[camera.group]) {
-      acc[camera.group] = [];
+  const utcTime = now ? `${now.toISOString().slice(11, 19)}Z` : '--:--:--Z';
+  const localTime = now
+    ? new Date(now.getTime() - 5 * 3600 * 1000).toISOString().slice(11, 19)
+    : '--:--:--';
+
+  const title = showExternal
+    ? 'Lima - Miraflores'
+    : selectedCamera?.name ?? 'Sin cámaras activas';
+  const group = showExternal ? 'SkylineWebcams' : selectedCamera?.group ?? 'Admin';
+  const location = showExternal
+    ? 'Miraflores, Lima, Perú'
+    : selectedCamera?.location ?? 'Activa al menos una cámara desde el panel de administración';
+
+  const selectedIndex = selectedCamera
+    ? cameras.findIndex((camera) => camera.id === selectedCamera.id)
+    : -1;
+
+  const streamHost = useMemo(() => {
+    if (showExternal) return 'cdn.skylinewebcams.com';
+    if (!selectedCamera) return '—';
+    try {
+      return new URL(selectedCamera.url).host;
+    } catch {
+      return selectedCamera.url;
     }
-    acc[camera.group].push(camera);
-    return acc;
-  }, {} as Record<string, typeof cameras>);
+  }, [showExternal, selectedCamera]);
 
-  const allOtherCameras = cameras.filter(c => c.id !== selectedCamera.id);
+  // Resolución real → etiqueta de calidad legible
+  const quality = useMemo(() => {
+    if (!resolution) return '—';
+    const height = Number(resolution.split('×')[1]);
+    if (!Number.isFinite(height) || height <= 0) return '—';
+    if (height >= 2160) return '4K UHD';
+    if (height >= 1440) return 'QHD';
+    if (height >= 1080) return 'Full HD';
+    if (height >= 720) return 'HD';
+    return 'SD';
+  }, [resolution]);
+
+  // Cuántas cámaras comparten la zona de la cámara activa
+  const zoneCount = useMemo(
+    () => cameras.filter((camera) => camera.group === group).length,
+    [cameras, group]
+  );
+
+  const quickCameras = useMemo(() => {
+    if (cameras.length <= 1) return [];
+    if (!selectedCamera) return cameras.slice(0, 4);
+
+    const sameZone = cameras.filter(
+      (camera) => camera.id !== selectedCamera.id && camera.group === selectedCamera.group
+    );
+    const others = cameras.filter(
+      (camera) => camera.id !== selectedCamera.id && camera.group !== selectedCamera.group
+    );
+
+    return [...sameZone, ...others].slice(0, 4);
+  }, [cameras, selectedCamera]);
+
+  const stepCamera = (delta: number) => {
+    if (cameras.length === 0) return;
+    const current = selectedIndex < 0 ? 0 : selectedIndex;
+    const next = (current + delta + cameras.length) % cameras.length;
+    selectCamera(cameras[next]);
+  };
+
+  const streamState = showExternal
+    ? externalError
+      ? 'Sin señal'
+      : externalLoading
+        ? 'Conectando'
+        : 'En línea'
+    : !selectedCamera
+      ? 'Sin cámara'
+      : hasError
+        ? 'Sin señal'
+        : isLoading
+          ? 'Conectando'
+          : 'En línea';
+
+  const stateTone =
+    streamState === 'En línea'
+      ? {
+          pill: 'border-emerald-800/60 bg-emerald-950/40 text-emerald-400',
+          dot: 'bg-emerald-400 live-dot',
+        }
+      : streamState === 'Sin señal'
+        ? {
+            pill: 'border-amber-800/60 bg-amber-950/40 text-amber-400',
+            dot: 'bg-amber-400',
+          }
+        : streamState === 'Conectando'
+          ? {
+              pill: 'border-sky-800/60 bg-sky-950/40 text-corp-accent',
+              dot: 'bg-corp-accent live-dot',
+            }
+          : {
+              pill: 'border-slate-700 bg-slate-800/60 text-slate-400',
+              dot: 'bg-slate-500',
+            };
 
   return (
-    <div className="h-full bg-[#0B0F14] text-corp-text font-sans flex flex-col select-none antialiased main-shell">
-      <header className="bg-corp-surface border-b border-corp-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0 min-h-[52px]">
-        <div className="flex items-center space-x-2 sm:space-x-3.5 min-w-0">
-          <button
-            onClick={() => setLeftMenuOpen(true)}
-            className="lg:hidden w-8 h-8 rounded bg-corp-subtle border border-corp-border flex items-center justify-center text-corp-secondary hover:text-corp-heading"
-            aria-label="Abrir menú de cámaras"
-          >
-            <i className="fa-solid fa-bars text-sm"></i>
-          </button>
-          <div className="flex items-center space-x-2 sm:space-x-2.5">
-            <div className="w-7 h-7 rounded bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-corp-accent shrink-0">
+    <div className="main-shell flex h-dvh min-h-0 flex-col overflow-hidden bg-[#0B0F14] font-sans text-corp-text antialiased select-none xl:h-screen">
+      <header
+        className="sticky top-0 z-30 flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-corp-border bg-corp-surface px-3 py-2 sm:px-4 xl:static"
+      >
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-slate-700/80 bg-slate-800/80 text-corp-accent">
               <i className="fa-solid fa-shield-halved text-xs"></i>
             </div>
             <div className="min-w-0">
-              <div className="flex items-center flex-wrap gap-1">
-                <span className="font-semibold text-[10px] sm:text-xs text-corp-heading tracking-wide uppercase truncate">ARGUS URBAN INTELLIGENCE</span>
-                <span className="text-[9px] sm:text-[10px] px-1 py-0.5 rounded bg-slate-800 text-slate-300 font-mono font-medium border border-slate-700/60 whitespace-nowrap">C5-LIMA</span>
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-corp-heading sm:text-xs">
+                  ARGUS URBAN INTELLIGENCE
+                </span>
+                <span className="whitespace-nowrap rounded border border-slate-700/60 bg-slate-800 px-1 py-0.5 font-mono text-[9px] font-medium text-slate-300 sm:text-[10px]">
+                  C5-LIMA
+                </span>
               </div>
-              <span className="text-[9px] sm:text-[10px] block text-corp-muted font-sans font-medium truncate">Monitoreo de Cámaras Viales • Modo Consulta</span>
+              <span className="block truncate font-sans text-[9px] font-medium text-corp-muted sm:text-[10px]">
+                Monitoreo de Cámaras Viales • Modo Consulta
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 sm:space-x-3.5 shrink-0">
-          <div className="flex items-center px-2 py-1 rounded bg-corp-subtle border border-corp-border text-corp-accent text-[10px] font-mono whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-corp-success mr-1.5 live-dot"></span>
-            <span className="font-medium hidden xs:inline">{cameras.length} CÁMARAS</span>
-            <span className="font-medium xs:hidden">{cameras.length}</span>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3.5">
+          <div className="flex items-center whitespace-nowrap rounded border border-corp-border bg-corp-subtle px-2 py-1 font-mono text-[10px] text-corp-accent">
+            <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-corp-success live-dot"></span>
+            <span className="font-medium">
+              {camerasLoading ? '—' : cameras.length}
+              <span className="hidden sm:inline"> CÁMARAS</span>
+            </span>
           </div>
-          <div className="text-right font-mono hidden md:block text-[10px] leading-tight px-1">
-            <div className="text-slate-200 font-medium flex items-center justify-end space-x-1">
-              <span className="text-[9px] px-1 rounded bg-slate-800 text-corp-secondary">UTC</span>
-              <span id="zulu-clock">00:00:00Z</span>
+          <Link
+            href="/admin"
+            className="flex items-center gap-1.5 rounded border border-corp-border bg-corp-subtle px-2 py-1 font-mono text-[10px] text-corp-secondary transition-colors hover:border-slate-600 hover:text-corp-heading"
+            title="Administrar cámaras"
+          >
+            <i className="fa-solid fa-sliders text-[10px]"></i>
+            <span className="hidden sm:inline">ADMIN</span>
+          </Link>
+          <div className="hidden px-1 text-right font-mono text-[10px] leading-tight md:block">
+            <div className="flex items-center justify-end gap-1 font-medium text-slate-200">
+              <span className="rounded bg-slate-800 px-1 text-[9px] text-corp-secondary">UTC</span>
+              <span>{utcTime}</span>
             </div>
-            <div className="text-[9px] text-corp-muted">LOCAL: <span id="local-clock">00:00:00</span> GMT-5</div>
+            <div className="text-[9px] text-corp-muted">
+              LOCAL: <span>{localTime}</span> GMT-5
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden relative">
-        <aside className="hidden lg:flex w-full lg:w-72 xl:w-80 border-b lg:border-b-0 lg:border-r border-corp-border bg-corp-surface flex-col shrink-0">
-          <div className="p-2 sm:p-3 border-b border-corp-border">
-            <div className="flex items-center space-x-2 mb-1.5">
-              <i className="fa-solid fa-video text-corp-accent text-xs"></i>
-              <span className="text-[11px] font-semibold text-corp-heading uppercase tracking-wide">Listado de Cámaras</span>
-            </div>
-            <span className="text-[9px] text-corp-muted font-mono">{cameras.length} cámaras disponibles</span>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-2 sm:p-3 space-y-3 hide-scrollbar">
-            {Object.entries(groupedCameras).map(([group, cams]) => (
-              <div key={group}>
-                <div className="flex items-center justify-between text-[10px] font-medium text-corp-muted mb-1.5 tracking-wide uppercase">
-                  <span>{group}</span>
-                  <span className="text-corp-secondary font-mono text-[9px]">{cams.length}</span>
-                </div>
-                <div className="space-y-1">
-                  {cams.map((camera) => (
-                    <button
-                      key={camera.id}
-                      onClick={() => {
-                        setSelectedCamera(camera);
-                        setShowExternal(false);
-                        setLeftMenuOpen(false);
-                      }}
-                      className={`w-full text-left p-2 rounded flex items-center justify-between ${
-                        selectedCamera.id === camera.id && !showExternal
-                          ? 'bg-slate-800/80 border border-slate-700'
-                          : 'bg-corp-subtle/60 hover:bg-corp-subtle border border-transparent'
+        <main className="dashboard-layout flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden p-2 sm:p-3 xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:grid-rows-[auto_minmax(0,1fr)] xl:gap-2">
+          <section className="player-frame flex w-full shrink-0 flex-col overflow-hidden rounded-lg border border-slate-800 bg-[#050608] xl:col-start-1 xl:row-start-1 xl:justify-self-center">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-corp-surface/95 px-2.5 py-2 sm:px-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full live-dot ${
+                    showExternal
+                      ? 'bg-cyan-400'
+                      : !selectedCamera
+                        ? 'bg-slate-600'
+                        : hasError
+                          ? 'bg-amber-400'
+                          : 'bg-corp-success'
+                  }`}
+                ></span>
+                <div className="min-w-0">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <h1 className="truncate text-xs font-semibold text-corp-heading sm:text-sm">
+                      {title}
+                    </h1>
+                    <span
+                      className={`hidden shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] sm:inline ${
+                        showExternal
+                          ? 'border border-cyan-800/60 bg-cyan-950/60 text-cyan-400'
+                          : 'border border-sky-800/60 bg-sky-950/60 text-corp-accent'
                       }`}
                     >
-                      <div className="truncate">
-                        <div className={`text-[11px] sm:text-xs font-semibold flex items-center space-x-1.5 ${
-                          selectedCamera.id === camera.id && !showExternal ? 'text-corp-heading' : 'text-slate-300'
-                        }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            selectedCamera.id === camera.id && !showExternal ? 'bg-corp-accent live-dot' : 'bg-corp-success/70'
-                          }`}></span>
-                          <span className="truncate">{camera.name}</span>
-                        </div>
-                        <div className="text-[9px] text-corp-muted font-mono pl-3 truncate">{camera.location}</div>
-                      </div>
-                      {selectedCamera.id === camera.id && !showExternal && (
-                        <span className="text-[9px] font-mono text-corp-accent bg-sky-950/40 border border-sky-800/50 px-1 rounded whitespace-nowrap">EN VIVO</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-            <div>
-              <div className="flex items-center justify-between text-[10px] font-medium text-corp-muted mb-1.5 tracking-wide uppercase">
-                <span>Webcams Externas</span>
-              </div>
-              <button
-                onClick={() => {
-                  setShowExternal(true);
-                  setLeftMenuOpen(false);
-                }}
-                className={`w-full text-left p-2 rounded flex items-center justify-between ${
-                  showExternal
-                    ? 'bg-slate-800/80 border border-slate-700'
-                    : 'bg-corp-subtle/60 hover:bg-corp-subtle border border-transparent'
-                }`}
-              >
-                <div className="truncate">
-                  <div className={`text-[11px] sm:text-xs font-semibold flex items-center space-x-1.5 ${
-                    showExternal ? 'text-corp-heading' : 'text-slate-300'
-                  }`}>
-                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                      showExternal ? 'bg-cyan-400 live-dot' : 'bg-cyan-400/70'
-                    }`}></span>
-                    <span className="truncate">Lima - Miraflores</span>
+                      {group}
+                    </span>
                   </div>
-                  <div className="text-[9px] text-corp-muted font-mono pl-3 truncate">SkylineWebcams</div>
+                  <p className="truncate font-mono text-[9px] text-corp-muted sm:text-[10px]">
+                    {location}
+                  </p>
                 </div>
-                {showExternal && (
-                  <span className="text-[9px] font-mono text-cyan-400 bg-cyan-950/40 border border-cyan-800/50 px-1 rounded whitespace-nowrap">EN VIVO</span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2 font-mono text-[9px] text-corp-muted sm:text-[10px]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-corp-success live-dot"></span>
+                  <span className="text-slate-300">EN VIVO</span>
+                </span>
+                <span className="text-slate-700">|</span>
+                <span className={showExternal ? 'text-cyan-400' : 'text-corp-accent'}>
+                  {showExternal ? 'HLS PROXY' : 'HLS STREAM'}
+                </span>
+              </div>
+            </div>
+
+            <div className="player-stage relative aspect-video w-full overflow-hidden bg-black">
+              {showExternal ? (
+                <video
+                  ref={externalVideoRef}
+                  className="absolute inset-0 h-full w-full bg-black object-contain"
+                  muted
+                  playsInline
+                  autoPlay
+                  controls
+                />
+              ) : selectedCamera ? (
+                <video
+                  ref={videoRef}
+                  className="absolute inset-0 h-full w-full bg-black object-contain"
+                  muted
+                  playsInline
+                  autoPlay
+                  controls={false}
+                />
+              ) : null}
+
+              {!showExternal && camerasLoading && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/85">
+                  <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-corp-accent"></span>
+                    CARGANDO CÁMARAS...
+                  </div>
+                </div>
+              )}
+
+              {!showExternal && !camerasLoading && !selectedCamera && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/85 px-4">
+                  <div className="space-y-2 text-center">
+                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-sky-800/60 bg-sky-950/40">
+                      <i className="fa-solid fa-video-slash text-sm text-corp-accent"></i>
+                    </div>
+                    <div className="text-sm font-semibold text-slate-200">No hay cámaras activas</div>
+                    <div className="text-[10px] text-corp-muted">
+                      {camerasError
+                        ? 'No se pudo cargar el listado de cámaras'
+                        : 'Activa al menos una cámara desde el panel de administración'}
+                    </div>
+                    <Link
+                      href="/admin"
+                      className="inline-flex items-center gap-1.5 rounded border border-sky-800/60 bg-sky-950/40 px-2.5 py-1 font-mono text-[10px] text-corp-accent transition-colors hover:border-sky-600"
+                    >
+                      <i className="fa-solid fa-sliders text-[9px]"></i>
+                      Ir al panel admin
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {!camerasLoading &&
+                (showExternal
+                  ? externalLoading || externalError
+                  : Boolean(selectedCamera) && (isLoading || hasError)) && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/85">
+                  <div className="space-y-2 px-4 text-center">
+                    {(showExternal ? externalLoading && !externalError : isLoading && !hasError) && (
+                      <>
+                        <div className="flex items-center justify-center space-x-2">
+                          <div
+                            className={`h-2 w-2 rounded-full animate-bounce ${
+                              showExternal ? 'bg-cyan-400' : 'bg-corp-accent'
+                            }`}
+                            style={{ animationDelay: '0ms' }}
+                          ></div>
+                          <div
+                            className={`h-2 w-2 rounded-full animate-bounce ${
+                              showExternal ? 'bg-cyan-400' : 'bg-corp-accent'
+                            }`}
+                            style={{ animationDelay: '150ms' }}
+                          ></div>
+                          <div
+                            className={`h-2 w-2 rounded-full animate-bounce ${
+                              showExternal ? 'bg-cyan-400' : 'bg-corp-accent'
+                            }`}
+                            style={{ animationDelay: '300ms' }}
+                          ></div>
+                        </div>
+                        <div className="font-mono text-xs text-slate-300">
+                          {showExternal ? 'OBTENIENDO STREAM...' : 'CONECTANDO...'}
+                        </div>
+                      </>
+                    )}
+
+                    {(showExternal ? externalError : hasError) && (
+                      <>
+                        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-amber-700/60 bg-amber-950/40">
+                          <i className="fa-solid fa-wrench text-sm text-amber-400"></i>
+                        </div>
+                        <div className="text-sm font-semibold text-amber-300">
+                          {showExternal ? 'NO DISPONIBLE' : 'EN MANTENIMIENTO'}
+                        </div>
+                        <div className="max-w-[220px] text-[10px] text-corp-muted">
+                          {showExternal
+                            ? 'No se pudo cargar el stream'
+                            : 'Esta cámara no está disponible en este momento'}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+          </section>
+
+          {/* En pantallas menores a xl el reproductor queda fijo y solo este panel se desplaza */}
+          <div className="dashboard-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain xl:contents">
+          {/* Panel de acceso rápido y detalle */}
+          <div className="monitor-deck w-full gap-2 xl:col-start-1 xl:row-start-2 xl:justify-self-center xl:grid-rows-[minmax(0,1fr)_auto]">
+            <div className="quick-panel flex min-h-0 flex-col overflow-hidden rounded-lg border border-corp-border bg-corp-surface/60">
+              <div className="flex shrink-0 items-center justify-between border-b border-corp-border px-2.5 py-2">
+                <div className="flex items-center gap-1.5">
+                  <i className="fa-solid fa-layer-group text-[10px] text-corp-accent"></i>
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-corp-heading">
+                    Acceso rápido
+                  </span>
+                </div>
+                <span className="font-mono text-[9px] text-corp-muted">
+                  {camerasLoading ? '—' : `${quickCameras.length} de ${cameras.length}`}
+                </span>
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-y-auto p-2">
+                {quickCameras.length === 0 ? (
+                  <div className="flex h-full flex-col items-center justify-center gap-2 px-3 text-center font-mono text-[10px] text-corp-muted">
+                    <span>No hay otras cámaras activas.</span>
+                    <Link href="/admin" className="text-corp-accent hover:underline">
+                      Añadir cámaras
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="quick-tiles grid grid-cols-2 gap-1.5 md:grid-cols-4 xl:h-full xl:grid-cols-4 xl:grid-rows-1">
+                    {quickCameras.map((camera) => (
+                      <CameraPreview
+                        key={camera.id}
+                        camera={camera}
+                        active={false}
+                        onClick={() => selectCamera(camera)}
+                        variant="tile"
+                      />
+                    ))}
+                  </div>
                 )}
-              </button>
+              </div>
+            </div>
+
+            <div className="detail-panel flex min-h-0 flex-col overflow-hidden rounded-lg border border-corp-border bg-gradient-to-b from-corp-surface/80 to-[#0B0F14]/70">
+              <div className="flex flex-col gap-1.5 px-3 pb-1.5 pt-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-x-4 sm:gap-y-1.5">
+                <div className="min-w-0 sm:flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <h2 className="text-[16px] font-semibold leading-tight tracking-tight text-corp-heading">
+                      {title}
+                    </h2>
+                    <span
+                      className="rounded border border-sky-800/60 bg-sky-950/50 px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-wide text-corp-accent"
+                      title={zoneCount > 0 ? `${zoneCount} cámaras en ${group}` : group}
+                    >
+                      {group}
+                      {zoneCount > 1 ? (
+                        <span className="text-sky-500/80"> · {zoneCount}</span>
+                      ) : null}
+                    </span>
+                    <span className="hidden truncate font-mono text-[10.5px] text-corp-muted sm:block">
+                      #{showExternal ? 'skyline-miraflores' : selectedCamera?.id ?? '—'}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-snug text-corp-secondary">
+                    <i className="fa-solid fa-location-dot shrink-0 text-[9px] text-slate-500"></i>
+                    <span className="truncate" title={location}>
+                      {location}
+                    </span>
+                  </p>
+                </div>
+
+                <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:shrink-0 sm:flex-wrap sm:justify-start">
+                  <span
+                    className={`flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wide ${stateTone.pill}`}
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${stateTone.dot}`}></span>
+                    {streamState}
+                  </span>
+
+                  <div className="flex items-center overflow-hidden rounded border border-corp-border bg-[#0B0F14]">
+                    <button
+                      type="button"
+                      onClick={() => stepCamera(-1)}
+                      disabled={cameras.length < 2}
+                      aria-label="Cámara anterior"
+                      title="Cámara anterior"
+                      className="px-1.5 py-1 text-corp-secondary transition-colors hover:bg-slate-800 hover:text-corp-heading disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <i className="fa-solid fa-chevron-left text-[9px]"></i>
+                    </button>
+                    <span className="min-w-[44px] border-x border-corp-border px-1.5 py-1 text-center font-mono text-[10.5px] text-corp-secondary">
+                      {selectedIndex >= 0 ? `${selectedIndex + 1}/${cameras.length}` : '—'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => stepCamera(1)}
+                      disabled={cameras.length < 2}
+                      aria-label="Cámara siguiente"
+                      title="Cámara siguiente"
+                      className="px-1.5 py-1 text-corp-secondary transition-colors hover:bg-slate-800 hover:text-corp-heading disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <i className="fa-solid fa-chevron-right text-[9px]"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-corp-border/70 px-3 py-1.5">
+                <dl className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5 font-mono sm:gap-x-5">
+                  <div className="hidden min-w-[120px] flex-col leading-tight sm:flex sm:flex-[1_1_150px]">
+                    <dt className="text-[9.5px] uppercase tracking-wider text-slate-400">
+                      Fuente · {showExternal ? 'Proxy' : 'HLS'}
+                    </dt>
+                    <dd className="truncate text-[12.5px] text-slate-200" title={streamHost}>
+                      {streamHost}
+                    </dd>
+                  </div>
+                  <div className="flex shrink-0 flex-col leading-tight">
+                    <dt className="text-[9.5px] uppercase tracking-wider text-slate-400">Resolución</dt>
+                    <dd className="text-[12.5px] text-slate-200">{resolution ?? '—'}</dd>
+                  </div>
+                  <div className="flex shrink-0 flex-col leading-tight">
+                    <dt className="text-[9.5px] uppercase tracking-wider text-slate-400">Calidad</dt>
+                    <dd
+                      className={`text-[12.5px] ${quality === '—' ? 'text-slate-500' : 'text-sky-300'}`}
+                    >
+                      {quality}
+                    </dd>
+                  </div>
+                  <div className="flex shrink-0 flex-col leading-tight">
+                    <dt className="text-[9.5px] uppercase tracking-wider text-slate-400">Hora local</dt>
+                    <dd className="text-[12.5px] text-slate-200">
+                      {localTime} <span className="text-slate-500">GMT-5</span>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+
+        <aside className="flex w-full shrink-0 flex-col border-t border-corp-border bg-corp-surface xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:min-h-0 xl:rounded-lg xl:border xl:border-corp-border">
+          <div className="flex shrink-0 items-center justify-between border-b border-corp-border px-3 py-2.5">
+            <div className="flex items-center gap-2">
+              <i className="fa-solid fa-video text-xs text-corp-accent"></i>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-corp-heading">
+                Seleccionar cámara
+              </span>
+            </div>
+            <span className="rounded border border-corp-border bg-corp-subtle px-1.5 py-0.5 font-mono text-[9px] text-corp-secondary">
+              {camerasLoading ? '—' : cameras.length + 1}
+            </span>
+          </div>
+
+          <div className="space-y-3 p-2 sm:p-3 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
+            {camerasLoading && (
+              <div className="flex items-center gap-2 rounded-lg border border-corp-border bg-corp-subtle/40 p-3 font-mono text-[10px] text-corp-muted">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-corp-accent"></span>
+                Cargando cámaras...
+              </div>
+            )}
+
+            {!camerasLoading && cameras.length === 0 && (
+              <div className="space-y-1.5 rounded-lg border border-corp-border bg-corp-subtle/40 p-3 text-[10px] text-corp-muted">
+                <p>No hay cámaras activas en este momento.</p>
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 font-mono text-[10px] text-corp-accent hover:underline"
+                >
+                  <i className="fa-solid fa-sliders text-[9px]"></i>
+                  Administrar cámaras
+                </Link>
+              </div>
+            )}
+
+            <div className={SIDEBAR_LIST}>
+              {cameras.map((camera) => (
+                <CameraPreview
+                  key={camera.id}
+                  camera={camera}
+                  active={selectedCamera?.id === camera.id && !showExternal}
+                  onClick={() => selectCamera(camera)}
+                />
+              ))}
+              <ExternalPreview active={showExternal} onClick={selectExternal} />
             </div>
           </div>
         </aside>
-
-        {leftMenuOpen && (
-          <div className="lg:hidden fixed inset-0 z-40">
-            <div className="absolute inset-0 bg-black/70" onClick={() => setLeftMenuOpen(false)}></div>
-            <aside className="absolute left-0 top-0 h-full w-[90%] max-w-sm bg-corp-surface border-r border-corp-border flex flex-col">
-              <div className="p-2 flex items-center justify-between border-b border-corp-border">
-                <div className="flex items-center space-x-2">
-                  <i className="fa-solid fa-video text-corp-accent"></i>
-                  <span className="text-xs font-semibold text-corp-heading uppercase">Cámaras</span>
-                </div>
-                <button onClick={() => setLeftMenuOpen(false)} className="w-7 h-7 rounded bg-corp-subtle border border-corp-border flex items-center justify-center text-corp-secondary">
-                  <i className="fa-solid fa-xmark"></i>
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto p-2 space-y-3 hide-scrollbar">
-                {Object.entries(groupedCameras).map(([group, cams]) => (
-                  <div key={group}>
-                    <div className="flex items-center justify-between text-[10px] font-medium text-corp-muted mb-1.5 tracking-wide uppercase">
-                      <span>{group}</span>
-                      <span className="text-corp-secondary font-mono text-[9px]">{cams.length}</span>
-                    </div>
-                    <div className="space-y-1">
-                      {cams.map((camera) => (
-                        <button
-                          key={camera.id}
-                          onClick={() => {
-                            setSelectedCamera(camera);
-                            setShowExternal(false);
-                            setLeftMenuOpen(false);
-                          }}
-                          className={`w-full text-left p-2 rounded flex items-center justify-between ${
-                            selectedCamera.id === camera.id && !showExternal
-                              ? 'bg-slate-800/80 border border-slate-700'
-                              : 'bg-corp-subtle/50 border border-transparent'
-                          }`}
-                        >
-                          <div className="truncate">
-                            <div className={`text-[11px] font-semibold flex items-center space-x-1.5 ${
-                              selectedCamera.id === camera.id && !showExternal ? 'text-corp-heading' : 'text-slate-300'
-                            }`}>
-                              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                selectedCamera.id === camera.id && !showExternal ? 'bg-corp-accent live-dot' : 'bg-corp-success/70'
-                              }`}></span>
-                              <span className="truncate">{camera.name}</span>
-                            </div>
-                            <div className="text-[9px] text-corp-muted font-mono pl-3 truncate">{camera.location}</div>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                <div>
-                  <div className="flex items-center justify-between text-[10px] font-medium text-corp-muted mb-1.5 tracking-wide uppercase">
-                    <span>Webcams Externas</span>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setShowExternal(true);
-                      setLeftMenuOpen(false);
-                    }}
-                    className={`w-full text-left p-2 rounded flex items-center justify-between ${
-                      showExternal
-                        ? 'bg-slate-800/80 border border-slate-700'
-                        : 'bg-corp-subtle/50 border border-transparent'
-                    }`}
-                  >
-                    <div className="truncate">
-                      <div className={`text-[11px] font-semibold flex items-center space-x-1.5 ${
-                        showExternal ? 'text-corp-heading' : 'text-slate-300'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                          showExternal ? 'bg-cyan-400 live-dot' : 'bg-cyan-400/70'
-                        }`}></span>
-                        <span className="truncate">Lima - Miraflores</span>
-                      </div>
-                      <div className="text-[9px] text-corp-muted font-mono pl-3 truncate">SkylineWebcams</div>
-                    </div>
-                  </button>
-                </div>
-              </div>
-            </aside>
-          </div>
-        )}
-
-        <main className="flex-1 flex flex-col bg-corp-bg overflow-y-auto p-2 sm:p-3 space-y-3 min-h-0">
-          <div className="lg:hidden flex items-center gap-2 overflow-x-auto hide-scrollbar -mx-2 px-2">
-            <button onClick={() => setLeftMenuOpen(true)} className="flex-shrink-0 px-2.5 py-1.5 rounded bg-corp-surface border border-corp-border text-[10px] font-medium text-slate-200 flex items-center space-x-1.5">
-              <i className="fa-solid fa-video text-corp-accent text-[9px]"></i>
-              <span>Cámaras ({cameras.length})</span>
-            </button>
-          </div>
-
-          <div>
-            <div className="mb-2">
-              <div className="inline-flex items-center px-3 py-1.5 rounded bg-black/95 border border-slate-900 shadow-lg backdrop-blur-sm">
-                <span className="text-sm sm:text-base font-semibold text-slate-100 tracking-wide">
-                  {showExternal ? 'Lima - Miraflores' : selectedCamera.name}
-                </span>
-                <span className={`ml-2 px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-mono ${
-                  showExternal 
-                    ? 'bg-cyan-950/60 text-cyan-400 border border-cyan-800/60'
-                    : 'bg-sky-950/60 text-corp-accent border border-sky-800/60'
-                }`}>
-                  {showExternal ? 'SkylineWebcams' : selectedCamera.group}
-                </span>
-              </div>
-              <div className="text-[9px] sm:text-[10px] text-corp-muted mt-1 ml-1">
-                {showExternal ? 'Miraflores, Lima, Perú' : selectedCamera.location}
-              </div>
-            </div>
-
-            <div className="relative bg-[#050608] rounded border border-slate-800 overflow-hidden flex flex-col min-h-[220px] sm:min-h-[340px] lg:min-h-[420px]">
-              <div className="absolute top-0 inset-x-0 p-1.5 sm:p-2.5 flex flex-wrap justify-between items-start gap-1 z-20 pointer-events-none">
-                <div className="bg-slate-950/90 backdrop-blur-md border border-slate-700/70 px-2 sm:px-3 py-1 rounded flex flex-wrap items-center gap-2 font-mono text-[9px] sm:text-[10px]">
-                  <div className="flex items-center space-x-1.5">
-                    <span className={`w-1.5 h-1.5 rounded-full live-dot ${showExternal ? 'bg-cyan-400' : 'bg-corp-success'}`}></span>
-                    <span className="text-slate-200">EN VIVO</span>
-                  </div>
-                  <span className="text-slate-600">|</span>
-                  <span className={`${showExternal ? 'text-cyan-400' : 'text-corp-accent'} hidden sm:inline`}>
-                    {showExternal ? 'HLS PROXY' : 'HLS STREAM'}
-                  </span>
-                </div>
-              </div>
-
-              {showExternal ? (
-                <>
-                  <video
-                    ref={externalVideoRef}
-                    className="relative flex-1 w-full h-full object-contain bg-black"
-                    muted
-                    playsInline
-                    autoPlay
-                    controls
-                  />
-                  {(externalLoading || externalError) && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/85 z-10">
-                      <div className="text-center space-y-2 px-4">
-                        {externalLoading && !externalError && (
-                          <>
-                            <div className="flex items-center justify-center space-x-2">
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-                            </div>
-                            <div className="text-xs text-slate-300 font-mono">OBTENIENDO STREAM...</div>
-                          </>
-                        )}
-                        {externalError && (
-                          <>
-                            <div className="w-10 h-10 mx-auto rounded-full bg-amber-950/40 border border-amber-700/60 flex items-center justify-center">
-                              <i className="fa-solid fa-wrench text-amber-400 text-sm"></i>
-                            </div>
-                            <div className="text-sm font-semibold text-amber-300">NO DISPONIBLE</div>
-                            <div className="text-[10px] text-corp-muted max-w-[200px]">No se pudo cargar el stream</div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <>
-                  <video
-                    ref={videoRef}
-                    className="relative flex-1 w-full h-full object-contain bg-black"
-                    muted
-                    playsInline
-                    autoPlay
-                    controls={false}
-                  />
-
-                  {(isLoading || hasError) && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/85 z-10">
-                      <div className="text-center space-y-2 px-4">
-                        {isLoading && !hasError && (
-                          <>
-                            <div className="flex items-center justify-center space-x-2">
-                              <div className="w-2 h-2 bg-corp-accent rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                              <div className="w-2 h-2 bg-corp-accent rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                              <div className="w-2 h-2 bg-corp-accent rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-                            </div>
-                            <div className="text-xs text-slate-300 font-mono">CONECTANDO...</div>
-                          </>
-                        )}
-                        {hasError && (
-                          <>
-                            <div className="w-10 h-10 mx-auto rounded-full bg-amber-950/40 border border-amber-700/60 flex items-center justify-center">
-                              <i className="fa-solid fa-wrench text-amber-400 text-sm"></i>
-                            </div>
-                            <div className="text-sm font-semibold text-amber-300">EN MANTENIMIENTO</div>
-                            <div className="text-[10px] text-corp-muted max-w-[200px]">Esta cámara no está disponible en este momento</div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-
-              <div className="bg-gradient-to-t from-slate-950 to-slate-950/95 border-t border-slate-800 p-1.5 sm:p-2 flex flex-wrap items-center justify-between gap-1 z-20 font-mono text-[8px] sm:text-[9px]">
-                <div className="flex flex-wrap items-center gap-2 text-corp-muted">
-                  <span className="flex items-center space-x-1">
-                    <span className={`w-1 h-1 rounded-full live-dot ${showExternal ? 'bg-cyan-400' : hasError ? 'bg-amber-400' : 'bg-corp-success'}`}></span>
-                    <span className={showExternal ? 'text-cyan-400' : hasError ? 'text-amber-400' : 'text-slate-300'}>
-                      {showExternal ? 'CONECTADO' : hasError ? 'SIN SEÑAL' : 'CONECTADO'}
-                    </span>
-                  </span>
-                  <span className="text-slate-700">•</span>
-                  <span>{showExternal ? 'PROXY HLS' : 'HLS'}</span>
-                </div>
-                <div className="text-corp-muted truncate max-w-[150px] sm:max-w-[250px]">
-                  {showExternal ? 'Miraflores, Lima, Perú' : selectedCamera.location}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {!showExternal && (
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] sm:text-xs font-semibold text-corp-heading tracking-wide uppercase flex items-center space-x-1.5">
-                  <i className="fa-solid fa-grid-2 text-corp-accent text-[9px] sm:text-[11px]"></i>
-                  <span>Otras Cámaras</span>
-                </span>
-                <span className="text-[9px] sm:text-[10px] font-mono text-corp-muted">{allOtherCameras.length} CÁMARAS</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2">
-                {allOtherCameras.map((camera) => (
-                  <CameraPreview
-                    key={camera.id}
-                    camera={camera}
-                    onClick={() => {
-                      setSelectedCamera(camera);
-                      setShowExternal(false);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] sm:text-xs font-semibold text-corp-heading tracking-wide uppercase flex items-center space-x-1.5">
-                <i className="fa-solid fa-globe text-corp-accent text-[9px] sm:text-[11px]"></i>
-                <span>Webcams Externas</span>
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2">
-              <button
-                onClick={() => {
-                  setShowExternal(true);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className={`group bg-corp-surface border rounded overflow-hidden text-left transition-all ${
-                  showExternal 
-                    ? 'border-cyan-700 bg-corp-subtle'
-                    : 'border-corp-border hover:border-slate-600 hover:bg-corp-subtle'
-                }`}
-              >
-                <div className="p-2 flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center space-x-1.5 mb-0.5">
-                      <span className="w-1 h-1 rounded-full bg-cyan-400 live-dot"></span>
-                      <span className="text-[11px] font-semibold text-slate-200 truncate group-hover:text-corp-heading">Lima - Miraflores</span>
-                    </div>
-                    <div className="text-[9px] text-corp-muted font-mono truncate">SkylineWebcams</div>
-                  </div>
-                  <span className="flex-shrink-0 px-1.5 py-0.5 rounded text-[8px] font-mono bg-slate-800 text-corp-secondary border border-slate-700">PROXY</span>
-                </div>
-                <div className="px-2 pb-2">
-                  <div className="relative w-full h-20 bg-black rounded border border-slate-800 overflow-hidden">
-                    <img
-                      src="https://embed.skylinewebcams.com/img/3115.jpg"
-                      alt="【LIVE】 Lima - Miraflores | SkylineWebcams"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <div className="absolute bottom-1 right-1">
-                      <i className="fa-solid fa-play text-[8px] text-slate-300"></i>
-                    </div>
-                  </div>
-                </div>
-              </button>
-            </div>
-          </div>
-        </main>
-      </div>
-
-      <footer className="border-t border-corp-border bg-corp-surface px-2 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-1 text-[8px] sm:text-[11px] font-mono text-corp-muted z-30 shrink-0">
-        <div className="flex items-center space-x-1.5 sm:space-x-3 flex-wrap">
-          <span className="text-slate-400 font-medium">SISTEMA ARGUS // USO EXCLUSIVO</span>
-          <span className="text-slate-600 hidden xs:inline">•</span>
-          <span className="hidden sm:inline">{cameras.length} CÁMARAS VIALES</span>
         </div>
-        <div className="flex items-center space-x-2 sm:space-x-4">
+      </main>
+
+      <footer className="z-30 flex shrink-0 flex-wrap items-center justify-between gap-1 border-t border-corp-border bg-corp-surface px-2 py-1.5 font-mono text-[8px] text-corp-muted sm:px-4 sm:text-[11px]">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
+          <span className="font-medium text-slate-400">SISTEMA ARGUS // USO EXCLUSIVO</span>
+          <span className="hidden text-slate-600 sm:inline">•</span>
+          <span className="hidden sm:inline">
+            {camerasLoading ? '—' : cameras.length} CÁMARAS VIALES
+          </span>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-4">
           <span className="text-slate-400">ARGUS v4.89 • MONITOREO</span>
         </div>
       </footer>

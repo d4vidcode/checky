@@ -63,10 +63,105 @@ body {
 .hide-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 
-@media (max-width: 1023px) {
-  html, body { overflow-y: auto; }
-  body { height: auto; min-height: 100%; }
-  .main-shell { overflow: visible; }
+/* Panel de acceso rápido y detalle */
+.monitor-deck { display: grid; }
+
+@media (min-width: 1280px) {
+  /* El reproductor se limita por altura para mantener el 16:9 */
+  .player-frame {
+    max-width: calc((100dvh - 12rem) * 16 / 9);
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 900px) {
+  .monitor-deck {
+    min-height: 0;
+    width: 100%;
+    max-width: calc((100dvh - 30rem) * 16 / 9);
+  }
+
+  /* Reserva espacio vertical para el panel inferior */
+  .player-frame {
+    max-width: calc((100dvh - 30rem) * 16 / 9);
+  }
+}
+
+/* Pantallas anchas: el acceso rápido ocupa el costado libre del reproductor.
+   También en ventanas bajas, para no ocultar "Acceso rápido" ni el detalle. */
+@media (min-width: 1400px) and (min-height: 900px) and (min-aspect-ratio: 3/2),
+  (min-width: 1280px) and (max-height: 899px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(0, calc((100dvh - 18rem) * 16 / 9)) minmax(220px, 1fr) 360px;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .dashboard-layout > .player-frame {
+    max-width: calc((100dvh - 18rem) * 16 / 9);
+    justify-self: stretch;
+  }
+
+  /* El escenario del video absorbe la altura sobrante (letterbox centrado) */
+  .player-stage {
+    flex: 1 1 0;
+    min-height: 0;
+    aspect-ratio: auto;
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .dashboard-layout > aside {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .monitor-deck {
+    display: contents;
+  }
+
+  .monitor-deck > .quick-panel {
+    grid-column: 2;
+    grid-row: 1;
+    container-type: inline-size;
+  }
+
+  .monitor-deck > .detail-panel {
+    grid-column: 1 / span 2;
+    grid-row: 2;
+  }
+
+  .quick-tiles {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Si el costado es ancho, las minivistas pasan a 2x2 */
+  @container (min-width: 520px) {
+    .quick-tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+@media (max-width: 1279px) {
+  /* La página no se desplaza: el reproductor queda fijo y el contenido inferior
+     se desplaza dentro de su propio panel (.dashboard-scroll). */
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* En ventanas bajas se limita la altura del video para que quede espacio útil
+     para "Acceso rápido", el detalle y la lista. */
+  .player-frame {
+    max-height: max(11rem, calc(100dvh - 26rem));
+  }
+
+  .player-stage {
+    min-height: 0;
+  }
 }
 
 .camera-feed-placeholder {

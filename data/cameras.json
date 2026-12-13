@@ -1,0 +1,154 @@
+[
+  {
+    "id": "gallinazos",
+    "name": "Paradero Gallinazos",
+    "group": "Panamericana Norte",
+    "location": "Km 26+800, Panamericana Norte, Puente Piedra",
+    "url": "https://live.smartechlatam.online/claro/gallinazos/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "escuela_pnp",
+    "name": "Paradero Escuela PNP",
+    "group": "Panamericana Norte",
+    "location": "Km 26+300, Panamericana Norte, Puente Piedra",
+    "url": "https://live.smartechlatam.online/claro/escuela_pnp/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "prolongaciontacna",
+    "name": "Av. Prol. Tacna",
+    "group": "Rímac",
+    "location": "Cuadra 01 - Rímac",
+    "url": "https://live.smartechlatam.online/claro/prolongaciontacna/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "lamarina",
+    "name": "Av. La Marina",
+    "group": "Pueblo Libre",
+    "location": "Cuadra 7 - Pueblo Libre",
+    "url": "https://live.smartechlatam.online/claro/lamarina/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "avfaustinocarrion",
+    "name": "Av. José Faustino Sanchez Carrión",
+    "group": "Jesús María",
+    "location": "Con Av. Punta del Este - Jesús María",
+    "url": "https://live.smartechlatam.online/claro/avfaustinocarrion/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "paseodelarepublica",
+    "name": "Av. Paseo de la República",
+    "group": "Lince",
+    "location": "No. 1786 cruce con avenida Canadá - Lince",
+    "url": "https://live.smartechlatam.online/claro/paseodelarepublica/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "brasilconjavierprado",
+    "name": "Av. Brasil",
+    "group": "Magdalena",
+    "location": "Cuadra 32 con Javier Prado - Magdalena",
+    "url": "https://live.smartechlatam.online/claro/brasilconjavierprado/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "ejercitoconsalaverry",
+    "name": "Av. Del Ejército",
+    "group": "Magdalena",
+    "location": "Con Av. Salaverry - Magdalena",
+    "url": "https://live.smartechlatam.online/claro/ejercitoconsalaverry/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "ejercito",
+    "name": "Av. Del Ejército",
+    "group": "Miraflores",
+    "location": "Cuadra 12 - Miraflores",
+    "url": "https://live.smartechlatam.online/claro/ejercito/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "angamos",
+    "name": "Av. Angamos Oeste",
+    "group": "Surquillo",
+    "location": "Cuadra 20 cruce con Pasaje Capitán Romano - Surquillo",
+    "url": "https://live.smartechlatam.online/claro/angamos/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "republicapanama",
+    "name": "Av. República de Panamá",
+    "group": "Surquillo",
+    "location": "Cuadra 39 cruce con pasaje Vicuña - Surquillo",
+    "url": "https://live.smartechlatam.online/claro/republicapanama/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "javierprado",
+    "name": "Av. Javier Prado Este",
+    "group": "Santiago de Surco",
+    "location": "Cuadra 45 (Grifo Primax) - Surco",
+    "url": "https://live.smartechlatam.online/claro/javierprado/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "derby",
+    "name": "Av. El Derby",
+    "group": "Santiago de Surco",
+    "location": "Altura de la puerta No. 3 del Jockey Club del Perú - Surco",
+    "url": "https://live.smartechlatam.online/claro/derby/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "panamericana_surco",
+    "name": "Panamericana Sur",
+    "group": "Santiago de Surco",
+    "location": "Puente Atocongo, Torre Unipolar - Surco",
+    "url": "https://live.smartechlatam.online/claro/panamericana/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "panamericana_peaje1",
+    "name": "Peaje Villa",
+    "group": "Villa El Salvador",
+    "location": "Km. 19.5 Panamericana Sur, Villa El Salvador",
+    "url": "https://live.smartechlatam.online/claro/panamericana_peaje1/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "domo_punta_negra",
+    "name": "Peaje Punta Negra",
+    "group": "Panamericana Sur",
+    "location": "Km 48, Panamericana Sur, Punta Negra",
+    "url": "https://live.smartechlatam.online/claro/domo_punta_negra/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "domo_quebrada_seca",
+    "name": "Domo Quebrada Seca",
+    "group": "Panamericana Sur",
+    "location": "Km 40, Panamericana Sur, Punta Hermosa",
+    "url": "https://live.smartechlatam.online/claro/domo_quebrada_seca/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "plaza_villa",
+    "name": "Peaje Plaza Villa",
+    "group": "Panamericana Sur",
+    "location": "Km 30, Panamericana Sur, Villa El Salvador",
+    "url": "https://live.smartechlatam.online/claro/plaza_villa/index.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "epass_villa",
+    "name": "Peaje Epass Villa",
+    "group": "Panamericana Sur",
+    "location": "Km 30, Panamericana Sur, Villa El Salvador",
+    "url": "https://live.smartechlatam.online/claro/epass_villa/index.m3u8",
+    "enabled": true
+  }
+]
