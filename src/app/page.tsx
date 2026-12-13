@@ -569,7 +569,7 @@ export default function Home() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1">
                 <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-corp-heading sm:text-xs">
-                  ARGUS URBAN INTELLIGENCE
+                  CHECKY URBAN INTELLIGENCE
                 </span>
                 <span className="whitespace-nowrap rounded border border-slate-700/60 bg-slate-800 px-1 py-0.5 font-mono text-[9px] font-medium text-slate-300 sm:text-[10px]">
                   C5-LIMA
@@ -957,14 +957,14 @@ export default function Home() {
 
       <footer className="z-30 flex shrink-0 flex-wrap items-center justify-between gap-1 border-t border-corp-border bg-corp-surface px-2 py-1.5 font-mono text-[8px] text-corp-muted sm:px-4 sm:text-[11px]">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
-          <span className="font-medium text-slate-400">SISTEMA ARGUS // USO EXCLUSIVO</span>
+          <span className="font-medium text-slate-400">SISTEMA CHECKY // USO EXCLUSIVO</span>
           <span className="hidden text-slate-600 sm:inline">•</span>
           <span className="hidden sm:inline">
             {camerasLoading ? '—' : cameras.length} CÁMARAS VIALES
           </span>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
-          <span className="text-slate-400">ARGUS v4.89 • MONITOREO</span>
+          <span className="text-slate-400">CHECKY v4.89 • MONITOREO</span>
         </div>
       </footer>
     </div>

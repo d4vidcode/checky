@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 
-export const SESSION_COOKIE = 'argus_admin';
+export const SESSION_COOKIE = 'checky_admin';
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 
 function getPassword(): string {
@@ -17,7 +17,7 @@ function getSecret(): string {
 }
 
 function digest(value: string): Buffer {
-  return createHmac('sha256', 'argus-admin-compare').update(value).digest();
+  return createHmac('sha256', 'checky-admin-compare').update(value).digest();
 }
 
 export function checkPassword(input: string): boolean {

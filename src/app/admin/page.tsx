@@ -242,7 +242,7 @@ export default function AdminPage() {
             </div>
             <div>
               <div className="text-xs font-semibold uppercase tracking-wide text-corp-heading">
-                ARGUS // ADMIN
+                CHECKY // ADMIN
               </div>
               <div className="font-mono text-[9px] text-corp-muted">Acceso restringido</div>
             </div>
@@ -287,7 +287,7 @@ export default function AdminPage() {
             <Link href="/" className="transition-colors hover:text-corp-heading">
               ← Volver al monitoreo
             </Link>
-            <span>ARGUS v4.89</span>
+            <span>CHECKY v4.89</span>
           </div>
         </div>
       </div>
@@ -305,7 +305,7 @@ export default function AdminPage() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-corp-heading sm:text-xs">
-                  ARGUS // ADMIN
+                  CHECKY // ADMIN
                 </span>
                 <span className="rounded border border-slate-700/60 bg-slate-800 px-1 py-0.5 font-mono text-[9px] text-slate-300">
                   CÁMARAS
@@ -495,8 +495,8 @@ export default function AdminPage() {
         )}
 
         <div className="flex items-center justify-between border-t border-corp-border pt-3 font-mono text-[9px] text-corp-muted">
-          <span>SISTEMA ARGUS // ADMINISTRACIÓN</span>
-          <span>ARGUS v4.89</span>
+          <span>SISTEMA CHECKY // ADMINISTRACIÓN</span>
+          <span>CHECKY v4.89</span>
         </div>
       </main>
     </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'ARGUS // ADMIN - Cámaras',
+  title: 'CHECKY // ADMIN - Cámaras',
   description: 'Administración del listado de cámaras de monitoreo',
 };
 
