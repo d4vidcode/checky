@@ -955,7 +955,13 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="z-30 flex shrink-0 flex-wrap items-center justify-between gap-1 border-t border-corp-border bg-corp-surface px-2 py-1.5 font-mono text-[8px] text-corp-muted sm:px-4 sm:text-[11px]">
+      <footer
+        className="z-30 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-corp-border bg-corp-surface py-1.5 font-mono text-[8px] text-corp-muted sm:justify-between sm:px-4 sm:text-[11px]"
+        style={{
+          paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
+          paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
+        }}
+      >
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
           <span className="font-medium text-slate-400">SISTEMA CHECKY // USO EXCLUSIVO</span>
           <span className="hidden text-slate-600 sm:inline">•</span>
@@ -964,6 +970,15 @@ export default function Home() {
           </span>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
+          <Link
+            href="/aviso-legal"
+            title="Aviso legal y descargo de responsabilidad"
+            className="flex items-center gap-1 text-slate-400 transition-colors hover:text-corp-heading"
+          >
+            <i className="fa-solid fa-scale-balanced text-[10px] sm:text-xs"></i>
+            <span>AVISO LEGAL</span>
+          </Link>
+          <span className="text-slate-600">•</span>
           <a
             href="https://github.com/d4vidcode/checky"
             target="_blank"
