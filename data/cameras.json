@@ -150,5 +150,165 @@
     "location": "Km 30, Panamericana Sur, Villa El Salvador",
     "url": "https://live.smartechlatam.online/claro/epass_villa/index.m3u8",
     "enabled": true
+  },
+  {
+    "id": "punta_roquitas_1",
+    "name": "Punta Roquitas 1",
+    "group": "Costa Verde",
+    "location": "Costa Verde",
+    "url": "https://server.surfplaceperu.com/hls/cvpuntaroquitas1/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "punta_roquitas_2",
+    "name": "Punta Roquitas 2",
+    "group": "Costa Verde",
+    "location": "Costa Verde",
+    "url": "https://server.surfplaceperu.com/hls/cvpuntaroquitas2/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "pampilla_1",
+    "name": "La Pampilla 1",
+    "group": "Costa Verde",
+    "location": "Costa Verde",
+    "url": "https://server.surfplaceperu.com/hls/cvpampilla/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "pampilla_2",
+    "name": "La Pampilla 2",
+    "group": "Costa Verde",
+    "location": "Costa Verde",
+    "url": "https://server.surfplaceperu.com/hls/pampilla/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "makaha_1",
+    "name": "Makaha 1",
+    "group": "Costa Verde",
+    "location": "Costa Verde",
+    "url": "https://server.surfplaceperu.com/hls/makaha/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "la_herradura",
+    "name": "La Herradura",
+    "group": "Costa Verde",
+    "location": "Costa Verde",
+    "url": "https://server.surfplaceperu.com/hls/playaherradura/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "villa_chorrillos",
+    "name": "Villa",
+    "group": "Chorrillos",
+    "location": "Chorrillos",
+    "url": "https://server.surfplaceperu.com/hls/villa/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "caballeros",
+    "name": "Caballeros",
+    "group": "Punta Hermosa",
+    "location": "Punta Hermosa",
+    "url": "https://server.surfplaceperu.com/hls/caballeros/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "senoritas",
+    "name": "Señoritas",
+    "group": "Punta Hermosa",
+    "location": "Punta Hermosa",
+    "url": "https://server.surfplaceperu.com/hls/senoritas/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "pico_alto",
+    "name": "Pico Alto",
+    "group": "Punta Hermosa",
+    "location": "Punta Hermosa",
+    "url": "https://server.surfplaceperu.com/hls/picoalto/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "el_paso",
+    "name": "El Paso",
+    "group": "Punta Hermosa",
+    "location": "Punta Hermosa",
+    "url": "https://server.surfplaceperu.com/hls/elpaso/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "la_isla",
+    "name": "La Isla",
+    "group": "Punta Hermosa",
+    "location": "Punta Hermosa",
+    "url": "https://server.surfplaceperu.com/hls/laisla/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "el_huayco",
+    "name": "El Huayco",
+    "group": "Punta Negra",
+    "location": "Punta Negra",
+    "url": "https://server.surfplaceperu.com/hls/huayco/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "penascal",
+    "name": "Peñascal",
+    "group": "San Bartolo",
+    "location": "San Bartolo",
+    "url": "https://server.surfplaceperu.com/hls/penascal/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "san_bartolo_derechas",
+    "name": "San Bartolo Derechas",
+    "group": "San Bartolo",
+    "location": "San Bartolo",
+    "url": "https://server.surfplaceperu.com/hls/sanbartolo/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "san_bartolo_izquierdas",
+    "name": "San Bartolo Izquierdas",
+    "group": "San Bartolo",
+    "location": "San Bartolo",
+    "url": "https://server.surfplaceperu.com/hls/sanbartolo2/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "cerro_azul",
+    "name": "Cerro Azul",
+    "group": "Cerro Azul",
+    "location": "Cerro Azul",
+    "url": "https://server.surfplaceperu.com/hls/cerroazul/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "mancora",
+    "name": "Máncora",
+    "group": "Piura",
+    "location": "Piura",
+    "url": "https://server.surfplaceperu.com/hls/mancora/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "cabo_blanco",
+    "name": "Cabo Blanco",
+    "group": "Talara",
+    "location": "Talara",
+    "url": "https://server.surfplaceperu.com/hls/caboblanco/llhls.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "puntilla",
+    "name": "Puntilla",
+    "group": "Punta Hermosa",
+    "location": "Punta Hermosa",
+    "url": "https://server.surfplaceperu.com/hls/puntilla/llhls.m3u8",
+    "enabled": true
   }
 ]

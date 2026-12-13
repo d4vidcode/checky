@@ -1,29 +1,60 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'AVISO LEGAL // CHECKY',
-  description: 'Origen de las cámaras y descargo de responsabilidad de Checky',
-};
+import Link from 'next/link';
+import { useI18n, usePageTitle } from '@/lib/i18n-client';
+import { LanguageToggle } from '@/components/language-toggle';
+import { useState } from 'react';
 
 export default function LegalPage() {
+  const { t } = useI18n();
+  usePageTitle(t.meta.legalTitle);
+
   return (
-    <div className="min-h-dvh bg-[#0B0F14] px-4 py-10 font-sans text-corp-text antialiased">
-      <main className="mx-auto w-full max-w-2xl">
-        <div className="mb-5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wide text-corp-muted">
-          <span className="flex h-7 w-7 items-center justify-center rounded border border-slate-700/80 bg-slate-800/80 text-corp-accent">
+    <div className="min-h-dvh bg-[#080E14] font-sans text-slate-200 antialiased flex flex-col">
+      <header className="sticky top-0 z-30 flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#111922] px-3 py-2 sm:px-4 xl:static">
+        <div className="mx-auto flex max-w-full flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <Link href="/" className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#1E293B] bg-[#0B0F14] text-[#0084d1]">
+                <i className="fa-solid fa-shield-halved text-xs"></i>
+              </Link>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1">
+                  <Link
+                    href="/"
+                    className="truncate text-base font-bold tracking-tight text-white sm:text-lg md:text-xl"
+                  >
+                    Checky - Urban Cameras
+                  </Link>
+                </div>
+                <span className="block truncate font-sans text-[14px] font-medium text-slate-400 sm:text-[14px]">
+                  {t.dashboard.subtitle}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3.5 md:flex">
+            <Link href="/" className="flex items-center gap-1.5 rounded border border-[#1E293B] bg-[#111922] px-2 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-slate-500 hover:text-white"><i className="fa-solid fa-tv text-[11px]"></i> Monitor</Link>
+            <LanguageToggle />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-2xl flex-1 p-4 sm:p-6">
+        <div className="mb-5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wide text-slate-400">
+          <span className="flex h-7 w-7 items-center justify-center rounded border border-[#1E293B] bg-[#0B0F14] text-[#0084d1]">
             <i className="fa-solid fa-scale-balanced text-[11px]"></i>
           </span>
-          CHECKY // INFORMACIÓN LEGAL
+          Checky // Información legal
         </div>
 
-        <div className="rounded-lg border border-corp-border bg-corp-surface/70 p-5 sm:p-7">
-          <h1 className="text-xl font-semibold text-corp-heading sm:text-2xl">Aviso legal</h1>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-wide text-corp-accent">
+        <div className="rounded-lg border border-[#1E293B] bg-[#111922] p-5 sm:p-7">
+          <h1 className="text-xl font-semibold text-white sm:text-2xl">Aviso legal</h1>
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-wide text-[#0084d1]">
             Descargo de responsabilidad
           </p>
 
-          <div className="mt-5 space-y-4 text-[13px] leading-relaxed text-corp-secondary">
+          <div className="mt-5 space-y-4 text-[13px] leading-relaxed text-slate-400">
             <p>
               Las transmisiones de las cámaras que aparecen en Checky son contenidos públicos
               disponibles en internet. Checky no opera, no aloja ni graba esas transmisiones:
@@ -49,7 +80,7 @@ export default function LegalPage() {
                 href="https://github.com/d4vidcode/checky/issues"
                 target="_blank"
                 rel="noreferrer"
-                className="text-corp-accent hover:underline"
+                className="text-[#0084d1] hover:underline"
               >
                 repositorio del proyecto
               </a>{' '}
@@ -57,17 +88,22 @@ export default function LegalPage() {
             </p>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-corp-border pt-4 font-mono text-[11px]">
-            <Link
-              href="/"
-              className="text-corp-secondary transition-colors hover:text-corp-heading"
-            >
-              ← Volver al monitoreo
-            </Link>
-            <span className="text-slate-400">CHECKY v4.89</span>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E293B] pt-4 font-mono text-[11px]">
+            <Link href="/" className="text-slate-400 transition-colors hover:text-white">← Volver al monitoreo</Link>
+            <span className="text-slate-500">Checky v4.89</span>
           </div>
         </div>
       </main>
+
+      <footer className="z-30 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 border-t border-[#1E293B] bg-[#111922] py-2 font-mono text-[11px] text-slate-300 sm:px-4 sm:text-xs" style={{ paddingLeft: 'max(0.75rem, env(safe-area-inset-left))', paddingRight: 'max(0.75rem, env(safe-area-inset-right))' }}>
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
+          <span className="font-medium text-slate-200">Sistema Checky // Administración</span>
+          <span className="hidden text-slate-600 sm:inline">•</span>
+          <span className="hidden sm:inline">Cámaras viales</span>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-4">
+          <Link href="/aviso-legal" className="flex items-center gap-1 text-slate-300 transition-colors hover:text-white"><i className="fa-solid fa-scale-balanced text-[11px] sm:text-xs"></i><span>{t.dashboard.legalNotice}</span></Link><span className="text-slate-600">•</span><a href="https://github.com/d4vidcode/checky" target="_blank" rel="noreferrer" className="flex items-center gap-1 text-slate-300 transition-colors hover:text-white"><i className="fa-brands fa-github text-[11px] sm:text-xs"></i><span>Github</span></a><span className="text-slate-500">•</span><span className="text-slate-300">Checky v4.89<span className="hidden sm:inline"> • {t.dashboard.monitoringLabel}</span></span></div>
+      </footer>
     </div>
   );
 }
