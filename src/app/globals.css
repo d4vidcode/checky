@@ -110,7 +110,7 @@ body {
     background-size: 40px 40px;
   }
 
-  .dashboard-layout > aside {
+  .dashboard-layout aside {
     grid-column: 3;
     grid-row: 1 / span 2;
   }
@@ -145,13 +145,8 @@ body {
 }
 
 @media (max-width: 1279px) {
-  /* La página no se desplaza: el reproductor queda fijo y el contenido inferior
-     se desplaza dentro de su propio panel (.dashboard-scroll). */
-  html,
-  body {
-    height: 100%;
-    overflow: hidden;
-  }
+  /* La página del dashboard no se desplaza: el reproductor queda fijo y el
+     contenido inferior se desplaza dentro de su propio panel (.dashboard-scroll). */
 
   /* En ventanas bajas se limita la altura del video para que quede espacio útil
      para "Acceso rápido", el detalle y la lista. */
