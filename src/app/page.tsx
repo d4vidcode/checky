@@ -956,14 +956,14 @@ export default function Home() {
       </main>
 
       <footer
-        className="z-30 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-corp-border bg-corp-surface py-1.5 font-mono text-[8px] text-corp-muted sm:justify-between sm:px-4 sm:text-[11px]"
+        className="z-30 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 border-t border-corp-border bg-corp-surface py-2 font-mono text-[11px] text-slate-300 sm:justify-between sm:px-4 sm:text-xs"
         style={{
           paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
           paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
         }}
       >
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
-          <span className="font-medium text-slate-400">SISTEMA CHECKY // USO EXCLUSIVO</span>
+          <span className="font-medium text-slate-200">SISTEMA CHECKY // USO EXCLUSIVO</span>
           <span className="hidden text-slate-600 sm:inline">•</span>
           <span className="hidden sm:inline">
             {camerasLoading ? '—' : cameras.length} CÁMARAS VIALES
@@ -973,7 +973,7 @@ export default function Home() {
           <Link
             href="/aviso-legal"
             title="Aviso legal y descargo de responsabilidad"
-            className="flex items-center gap-1 text-slate-400 transition-colors hover:text-corp-heading"
+            className="flex items-center gap-1 text-slate-300 transition-colors hover:text-corp-heading"
           >
             <i className="fa-solid fa-scale-balanced text-[10px] sm:text-xs"></i>
             <span>AVISO LEGAL</span>
@@ -984,13 +984,15 @@ export default function Home() {
             target="_blank"
             rel="noreferrer"
             title="Ver repositorio en GitHub"
-            className="flex items-center gap-1 text-slate-400 transition-colors hover:text-corp-heading"
+            className="flex items-center gap-1 text-slate-300 transition-colors hover:text-corp-heading"
           >
             <i className="fa-brands fa-github text-[11px] sm:text-xs"></i>
-            <span className="hidden sm:inline">GITHUB</span>
+            <span>GITHUB</span>
           </a>
-          <span className="hidden text-slate-600 sm:inline">•</span>
-          <span className="text-slate-400">CHECKY v4.89 • MONITOREO</span>
+          <span className="text-slate-500">•</span>
+          <span className="text-slate-300">
+            CHECKY v4.89<span className="hidden sm:inline"> • MONITOREO</span>
+          </span>
         </div>
       </footer>
     </div>

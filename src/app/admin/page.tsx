@@ -283,7 +283,7 @@ export default function AdminPage() {
             </button>
           </form>
 
-          <div className="flex items-center justify-between border-t border-corp-border pt-3 font-mono text-[10px] text-corp-muted">
+          <div className="flex items-center justify-between border-t border-corp-border pt-3 font-mono text-[11px] text-slate-400">
             <Link href="/" className="transition-colors hover:text-corp-heading">
               ← Volver al monitoreo
             </Link>
@@ -294,7 +294,7 @@ export default function AdminPage() {
                 target="_blank"
                 rel="noreferrer"
                 title="Ver repositorio en GitHub"
-                className="flex items-center gap-1 text-corp-muted transition-colors hover:text-corp-heading"
+                className="flex items-center gap-1 text-slate-400 transition-colors hover:text-corp-heading"
               >
                 <i className="fa-brands fa-github text-[11px]"></i>
                 <span className="hidden sm:inline">GITHUB</span>
@@ -506,7 +506,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        <div className="flex items-center justify-between border-t border-corp-border pt-3 font-mono text-[9px] text-corp-muted">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-corp-border pt-3 font-mono text-[10px] text-slate-400 sm:text-[11px]">
           <span>SISTEMA CHECKY // ADMINISTRACIÓN</span>
           <span className="flex items-center gap-2">
             <a
@@ -514,12 +514,12 @@ export default function AdminPage() {
               target="_blank"
               rel="noreferrer"
               title="Ver repositorio en GitHub"
-              className="flex items-center gap-1 text-corp-muted transition-colors hover:text-corp-heading"
+              className="flex items-center gap-1 text-slate-400 transition-colors hover:text-corp-heading"
             >
-              <i className="fa-brands fa-github text-[10px]"></i>
+              <i className="fa-brands fa-github text-[10px] sm:text-[11px]"></i>
               <span>GITHUB</span>
             </a>
-            <span className="text-slate-600">•</span>
+            <span className="text-slate-500">•</span>
             <span>CHECKY v4.89</span>
           </span>
         </div>

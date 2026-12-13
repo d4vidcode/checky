@@ -57,14 +57,14 @@ export default function LegalPage() {
             </p>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-corp-border pt-4 font-mono text-[10px]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-corp-border pt-4 font-mono text-[11px]">
             <Link
               href="/"
               className="text-corp-secondary transition-colors hover:text-corp-heading"
             >
               ← Volver al monitoreo
             </Link>
-            <span className="text-corp-muted">CHECKY v4.89</span>
+            <span className="text-slate-400">CHECKY v4.89</span>
           </div>
         </div>
       </main>
