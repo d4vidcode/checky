@@ -287,7 +287,19 @@ export default function AdminPage() {
             <Link href="/" className="transition-colors hover:text-corp-heading">
               ← Volver al monitoreo
             </Link>
-            <span>CHECKY v4.89</span>
+            <span className="flex items-center gap-2 sm:gap-3">
+              <span>CHECKY v4.89</span>
+              <a
+                href="https://github.com/d4vidcode/checky"
+                target="_blank"
+                rel="noreferrer"
+                title="Ver repositorio en GitHub"
+                className="flex items-center gap-1 text-corp-muted transition-colors hover:text-corp-heading"
+              >
+                <i className="fa-brands fa-github text-[11px]"></i>
+                <span className="hidden sm:inline">GITHUB</span>
+              </a>
+            </span>
           </div>
         </div>
       </div>
@@ -496,7 +508,20 @@ export default function AdminPage() {
 
         <div className="flex items-center justify-between border-t border-corp-border pt-3 font-mono text-[9px] text-corp-muted">
           <span>SISTEMA CHECKY // ADMINISTRACIÓN</span>
-          <span>CHECKY v4.89</span>
+          <span className="flex items-center gap-2">
+            <a
+              href="https://github.com/d4vidcode/checky"
+              target="_blank"
+              rel="noreferrer"
+              title="Ver repositorio en GitHub"
+              className="flex items-center gap-1 text-corp-muted transition-colors hover:text-corp-heading"
+            >
+              <i className="fa-brands fa-github text-[10px]"></i>
+              <span>GITHUB</span>
+            </a>
+            <span className="text-slate-600">•</span>
+            <span>CHECKY v4.89</span>
+          </span>
         </div>
       </main>
     </div>

@@ -964,6 +964,17 @@ export default function Home() {
           </span>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
+          <a
+            href="https://github.com/d4vidcode/checky"
+            target="_blank"
+            rel="noreferrer"
+            title="Ver repositorio en GitHub"
+            className="flex items-center gap-1 text-slate-400 transition-colors hover:text-corp-heading"
+          >
+            <i className="fa-brands fa-github text-[11px] sm:text-xs"></i>
+            <span className="hidden sm:inline">GITHUB</span>
+          </a>
+          <span className="hidden text-slate-600 sm:inline">•</span>
           <span className="text-slate-400">CHECKY v4.89 • MONITOREO</span>
         </div>
       </footer>
