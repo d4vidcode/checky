@@ -66,6 +66,11 @@ body {
 /* Panel de acceso rápido y detalle */
 .monitor-deck { display: grid; }
 
+/* El detalle de la cámara va siempre antes que "Acceso rápido" en el flujo
+   (debajo del video). En el layout de 3 columnas cada panel tiene su celda
+   explícita, así que este orden no lo altera. */
+.monitor-deck > .detail-panel { order: -1; }
+
 @media (min-width: 1280px) {
   /* El reproductor se limita por altura para mantener el 16:9 */
   .player-frame {

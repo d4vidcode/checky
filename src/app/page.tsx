@@ -769,8 +769,8 @@ export default function Home() {
 
           {/* En pantallas menores a xl el reproductor queda fijo y solo este panel se desplaza */}
           <div className="dashboard-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain xl:contents">
-          {/* Panel de acceso rápido y detalle */}
-          <div className="monitor-deck w-full gap-2 xl:col-start-1 xl:row-start-2 xl:justify-self-center xl:grid-rows-[minmax(0,1fr)_auto]">
+          {/* Detalle de la cámara (debajo del video) y acceso rápido */}
+          <div className="monitor-deck w-full gap-2 xl:col-start-1 xl:row-start-2 xl:justify-self-center xl:grid-rows-[auto_minmax(0,1fr)]">
             <div className="quick-panel flex min-h-0 flex-col overflow-hidden rounded-lg border border-corp-border bg-corp-surface/60">
               <div className="flex shrink-0 items-center justify-between border-b border-corp-border px-2.5 py-2">
                 <div className="flex items-center gap-1.5">
