@@ -568,8 +568,8 @@ export default function Home() {
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1">
-                <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-corp-heading sm:text-xs">
-                  CHECKY URBAN INTELLIGENCE
+                <span className="truncate text-[11px] font-semibold tracking-tight text-corp-heading sm:text-xs">
+                  Checky - Urban Cameras
                 </span>
                 <span className="whitespace-nowrap rounded border border-slate-700/60 bg-slate-800 px-1 py-0.5 font-mono text-[9px] font-medium text-slate-300 sm:text-[10px]">
                   C5-LIMA
