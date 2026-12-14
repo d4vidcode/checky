@@ -15,6 +15,7 @@ export function SiteHeader({
   utcTime: string;
   localTime: string;
 }) {
+  const { t } = useI18n();
   return (
     <header className="sticky top-0 z-30 flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#111922] px-3 py-2 sm:px-4 xl:static">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
@@ -29,7 +30,7 @@ export function SiteHeader({
               </Link>
             </div>
             <span className="block truncate font-sans text-[14px] font-medium text-slate-400 sm:text-[14px]">
-              Monitoreo de Cámaras Viales
+              {t.dashboard.subtitle}
             </span>
           </div>
         </div>
@@ -40,13 +41,13 @@ export function SiteHeader({
             <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-[#0084d1] live-dot"></span>
             <span className="font-medium">
               {camerasLoading ? '—' : camerasCount}
-              <span className="hidden sm:inline"> Cámaras</span>
+              <span className="hidden sm:inline"> {t.dashboard.cameras}</span>
             </span>
           </div>
         )}
         <Link href="/admin" className="flex items-center gap-1.5 rounded border border-[#1E293B] bg-[#111922] px-2 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-slate-500 hover:text-white">
           <i className="fa-solid fa-sliders text-[11px]"></i>
-          <span className="hidden sm:inline">Admin</span>
+          <span className="hidden sm:inline">{t.admin.viewDashboard}</span>
         </Link>
         <LanguageToggle />
         <div className="hidden px-1 text-right font-mono text-[11px] leading-tight md:block">
