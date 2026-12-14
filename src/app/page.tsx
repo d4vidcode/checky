@@ -33,6 +33,7 @@ function CameraPreview({
   variant?: 'row' | 'tile';
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playerFrameRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const { t } = useI18n();
   const [inView, setInView] = useState(() => typeof IntersectionObserver === 'undefined');
@@ -254,6 +255,7 @@ export default function Home() {
   const [resolution, setResolution] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playerFrameRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const externalVideoRef = useRef<HTMLVideoElement>(null);
   const externalHlsRef = useRef<Hls | null>(null);
@@ -686,7 +688,7 @@ export default function Home() {
       </div>
 
         <main className="dashboard-layout flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden p-2 sm:p-3 xl:grid xl:grid-cols-[minmax(0,1fr)_360px] xl:grid-rows-[auto_minmax(0,1fr)] xl:gap-2">
-          <section className="player-frame flex w-full shrink-0 flex-col overflow-hidden rounded-lg border border-slate-800 bg-[#050608] xl:col-start-1 xl:row-start-1 xl:justify-self-center">
+          <section ref={playerFrameRef} className="player-frame flex w-full shrink-0 flex-col overflow-hidden rounded-lg border border-slate-800 bg-[#050608] xl:col-start-1 xl:row-start-1 xl:justify-self-center">
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-corp-surface/95 px-2.5 py-2 sm:px-3">
               <div className="flex min-w-0 items-center gap-2">
                                 <div className="min-w-0">
@@ -710,15 +712,14 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2 font-mono text-[14px] text-corp-muted sm:text-[14px]">
-                <span className="flex items-center gap-1.5">
-                                    <span className="text-slate-300">{t.dashboard.liveUpper}</span>
-                </span>
-                <span className="text-slate-700">|</span>
-                <span className={showExternal ? 'text-cyan-400' : 'text-corp-accent'}>
-                  {showExternal ? 'HLS PROXY' : 'HLS STREAM'}
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                className="flex h-7 w-7 items-center justify-center rounded border border-slate-800/60 bg-[#050608] text-corp-accent transition-colors hover:text-white"
+                title="Pantalla completa"
+              >
+                <i className={`fa-solid ${fullscreen ? 'fa-compress' : 'fa-expand'} text-[10px]`}></i>
+              </button>
             </div>
 
             <div className="player-stage relative aspect-video w-full overflow-hidden bg-black">
