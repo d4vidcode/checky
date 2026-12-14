@@ -11,17 +11,24 @@ export default function LegalPage() {
   const { t } = useI18n();
   usePageTitle(t.meta.legalTitle);
   const [now, setNow] = useState<Date | null>(null);
+  const [camerasCount, setCamerasCount] = useState<number | undefined>(undefined);
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     setNow(new Date());
     return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    fetch('/api/cameras', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => setCamerasCount(Array.isArray(d.cameras) ? d.cameras.length : 0))
+      .catch(() => setCamerasCount(0));
   }, []);
   const utcTime = now ? now.toUTCString().split(' ')[4] : '--:--:--';
   const localTime = now ? now.toLocaleTimeString('es-PE', { hour12: false, timeZone: 'America/Lima' }) : '--:--:--';
 
   return (
     <div className="min-h-dvh bg-[#080E14] font-sans text-slate-200 antialiased flex flex-col">
-      <SiteHeader utcTime={utcTime} localTime={localTime} />
+      <SiteHeader utcTime={utcTime} localTime={localTime} camerasCount={camerasCount} />
 
       <main className="mx-auto w-full max-w-2xl flex-1 p-4 sm:p-6">
         <div className="mb-5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wide text-slate-400">
