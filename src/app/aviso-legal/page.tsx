@@ -39,47 +39,25 @@ export default function LegalPage() {
         </div>
 
         <div className="rounded-lg border border-[#1E293B] bg-[#111922] p-5 sm:p-7">
-          <h1 className="text-xl font-semibold text-white sm:text-2xl">Aviso legal</h1>
+          <h1 className="text-xl font-semibold text-white sm:text-2xl">{t.legal.title}</h1>
           <p className="mt-1 font-mono text-[10px] uppercase tracking-wide text-[#0084d1]">
-            Descargo de responsabilidad
+            {t.legal.subtitle}
           </p>
 
           <div className="mt-5 space-y-4 text-[13px] leading-relaxed text-slate-400">
-            <p>
-              Las transmisiones de las cámaras que aparecen en Checky son contenidos públicos
-              disponibles en internet. Checky no opera, no aloja ni graba esas transmisiones:
-              únicamente las recopila y las presenta de una forma más cómoda y ordenada.
-            </p>
-            <p>
-              Los derechos sobre las imágenes y las transmisiones pertenecen a sus respectivos
-              titulares. Este sitio no se atribuye la propiedad de dichos contenidos ni los utiliza
-              para vigilancia, seguimiento o identificación de personas.
-            </p>
-            <p>
-              La disponibilidad, la calidad y la continuidad de las cámaras dependen de sus fuentes
-              originales. La información se muestra tal cual, sin garantías de ningún tipo.
-            </p>
-            <p>
-              El uso de este sitio y de la información mostrada es responsabilidad exclusiva del
-              usuario.
-            </p>
-            <p>
-              Si eres titular de una cámara o de una transmisión y quieres que se retire de este
-              sitio, puedes solicitarlo en el{' '}
-              <a
-                href="https://github.com/d4vidcode/checky/issues"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#0084d1] hover:underline"
-              >
-                repositorio del proyecto
-              </a>{' '}
-              y se atenderá lo antes posible.
-            </p>
+          <p>{t.legal.p1}</p>
+          <p>{t.legal.p2}</p>
+          <p>{t.legal.p3}</p>
+          <p>{t.legal.p4}</p>
+          <p>
+            {t.legal.p5Intro}
+            <a href="https://github.com/d4vidcode/checky/issues" target="_blank" rel="noreferrer" className="text-[#0084d1] hover:underline">{t.legal.p5Link}</a>
+            {t.legal.p5Outro}
+          </p>
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E293B] pt-4 font-mono text-[11px]">
-            <Link href="/" className="text-slate-400 transition-colors hover:text-white">← Volver al monitoreo</Link>
+            <Link href="/" className="text-slate-400 transition-colors hover:text-white">{t.legal.back}</Link>
             <span className="text-slate-500">Checky v4.89</span>
           </div>
         </div>
