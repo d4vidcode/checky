@@ -268,8 +268,10 @@ export default function Home() {
   const [fullscreen, setFullscreen] = useState(false);
 
   const toggleFullscreen = () => {
+    const el = playerFrameRef.current;
+    if (!el) return;
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().then(() => setFullscreen(true));
+      el.requestFullscreen().then(() => setFullscreen(true));
     } else {
       document.exitFullscreen().then(() => setFullscreen(false));
     }
