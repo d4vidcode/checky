@@ -5,7 +5,7 @@ import { useI18n } from '@/lib/i18n-client';
 import { LanguageToggle } from '@/components/language-toggle';
 
 export function SiteHeader({
-  camerasCount = 0,
+  camerasCount,
   camerasLoading = false,
   utcTime,
   localTime,
@@ -35,13 +35,15 @@ export function SiteHeader({
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3.5">
-        <div className="flex items-center whitespace-nowrap rounded border border-[#1E293B] bg-[#111922] px-2 py-1 font-mono text-[11px] text-[#0084d1]">
-          <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-[#0084d1] live-dot"></span>
-          <span className="font-medium">
-            {camerasLoading ? '—' : camerasCount}
-            <span className="hidden sm:inline"> Cámaras</span>
-          </span>
-        </div>
+        {typeof camerasCount === 'number' && (
+          <div className="flex items-center whitespace-nowrap rounded border border-[#1E293B] bg-[#111922] px-2 py-1 font-mono text-[11px] text-[#0084d1]">
+            <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-[#0084d1] live-dot"></span>
+            <span className="font-medium">
+              {camerasLoading ? '—' : camerasCount}
+              <span className="hidden sm:inline"> Cámaras</span>
+            </span>
+          </div>
+        )}
         <Link href="/admin" className="flex items-center gap-1.5 rounded border border-[#1E293B] bg-[#111922] px-2 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-slate-500 hover:text-white">
           <i className="fa-solid fa-sliders text-[11px]"></i>
           <span className="hidden sm:inline">Admin</span>
