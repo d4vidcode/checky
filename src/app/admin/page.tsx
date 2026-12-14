@@ -113,10 +113,6 @@ export default function AdminPage() {
     finally { setLoggingIn(false); }
   };
 
-  const handleLogout = async () => {
-    try { await fetch('/api/admin/logout', { method: 'POST' }); }
-    finally { setStatus('guest'); setCameras([]); setDirty(false); setNotice(null); }
-  };
 
   const updateCamera = (index: number, patch: Partial<Camera>) => {
     setCameras((prev) => prev.map((camera, i) => (i === index ? { ...camera, ...patch } : camera)));
@@ -162,7 +158,6 @@ export default function AdminPage() {
     finally { setSaving(false); }
   };
 
-  const enabledCount = cameras.filter((c) => c.enabled).length;
   const utcTime = now.toUTCString().split(' ')[4];
   const localTime = now.toLocaleTimeString('es-PE', { hour12: false, timeZone: 'America/Lima' });
 
