@@ -1,9 +1,6 @@
-'use client';
-
 import Link from 'next/link';
 import { useI18n, usePageTitle } from '@/lib/i18n-client';
 import { LanguageToggle } from '@/components/language-toggle';
-import { useState } from 'react';
 
 export default function LegalPage() {
   const { t } = useI18n();
@@ -12,7 +9,7 @@ export default function LegalPage() {
   return (
     <div className="min-h-dvh bg-[#080E14] font-sans text-slate-200 antialiased flex flex-col">
       <header className="sticky top-0 z-30 flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#111922] px-3 py-2 sm:px-4 xl:static">
-        <div className="mx-auto flex max-w-full flex-wrap items-center justify-between gap-2">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
             <div className="flex items-center gap-2 sm:gap-2.5">
               <Link href="/" className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#1E293B] bg-[#0B0F14] text-[#0084d1]">
@@ -28,14 +25,30 @@ export default function LegalPage() {
                   </Link>
                 </div>
                 <span className="block truncate font-sans text-[14px] font-medium text-slate-400 sm:text-[14px]">
-                  {t.dashboard.subtitle}
+                  Monitoreo de Cámaras Viales
                 </span>
               </div>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3.5 md:flex">
-            <Link href="/" className="flex items-center gap-1.5 rounded border border-[#1E293B] bg-[#111922] px-2 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-slate-500 hover:text-white"><i className="fa-solid fa-tv text-[11px]"></i> Monitor</Link>
-            <LanguageToggle />
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3.5">
+            <button type="button" aria-label="Menu" className="flex h-8 w-8 items-center justify-center rounded border border-[#1E293B] bg-[#111922] text-slate-400 transition-colors hover:border-slate-500 hover:text-white md:hidden">
+              <i className="fa-solid fa-bars text-xs"></i>
+            </button>
+            <div className="hidden items-center gap-2 sm:gap-3.5 md:flex">
+              <div className="flex items-center whitespace-nowrap rounded border border-[#1E293B] bg-[#111922] px-2 py-1 font-mono text-[11px] text-[#0084d1]">
+                <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-[#0084d1]"></span>
+                <span className="font-medium">— <span className="hidden sm:inline"> Cámaras</span></span>
+              </div>
+              <Link
+                href="/admin"
+                className="flex items-center gap-1.5 rounded border border-[#1E293B] bg-[#111922] px-2 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
+                title="Administrar cámaras"
+              >
+                <i className="fa-solid fa-sliders text-[11px]"></i>
+                <span className="hidden sm:inline">Admin</span>
+              </Link>
+              <LanguageToggle />
+            </div>
           </div>
         </div>
       </header>
