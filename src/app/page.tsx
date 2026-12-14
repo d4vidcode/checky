@@ -261,6 +261,8 @@ export default function Home() {
   const externalHlsRef = useRef<Hls | null>(null);
   const [externalLoading, setExternalLoading] = useState(true);
   const [externalError, setExternalError] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
+  const retryRef = useRef(0);
   const [videoReady, setVideoReady] = useState(false);
   const [streamDown, setStreamDown] = useState(false);
 
@@ -360,21 +362,32 @@ export default function Home() {
       hlsRef.current = null;
     }
 
-    const src = selectedUrl;
+     const src = selectedUrl;
 
-    if (Hls.isSupported()) {
+     retryRef.current = 0;
+
+     if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
         lowLatencyMode: true,
       });
       hlsRef.current = hls;
 
-      hls.on(Hls.Events.ERROR, (event, data) => {
-        if (data.fatal) {
-          setHasError(true);
-          setIsLoading(false);
-        }
-      });
+       hls.on(Hls.Events.ERROR, (event, data) => {
+         if (data.fatal) {
+           if (retryRef.current < 3) {
+             retryRef.current += 1;
+             setIsLoading(true);
+             setTimeout(() => {
+               hls.destroy();
+               setRetryTick((x) => x + 1);
+             }, 2000);
+           } else {
+             setHasError(true);
+             setIsLoading(false);
+           }
+         }
+       });
 
       hls.loadSource(src);
       hls.attachMedia(video);
@@ -403,7 +416,7 @@ export default function Home() {
         hlsRef.current = null;
       }
     };
-  }, [selectedUrl, showExternal]);
+  }, [selectedUrl, showExternal, retryTick]);
 
   useEffect(() => {
     const video = externalVideoRef.current;
