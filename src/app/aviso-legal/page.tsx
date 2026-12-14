@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { useI18n, usePageTitle } from '@/lib/i18n-client';
 import { LanguageToggle } from '@/components/language-toggle';
