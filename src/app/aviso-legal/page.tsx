@@ -63,7 +63,7 @@ export default function LegalPage() {
         </div>
       </main>
 
-      <SiteFooter roadCameras={0} />
+      <SiteFooter roadCameras={camerasCount ?? 0} />
     </div>
   );
 }
