@@ -10,9 +10,10 @@ import { useState, useEffect } from 'react';
 export default function LegalPage() {
   const { t } = useI18n();
   usePageTitle(t.meta.legalTitle);
-  const [now, setNow] = useState<Date>(new Date());
+  const [now, setNow] = useState<Date | null>(null);
   const [camerasCount, setCamerasCount] = useState<number | undefined>(undefined);
   useEffect(() => {
+    setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
@@ -22,8 +23,8 @@ export default function LegalPage() {
       .then((d) => setCamerasCount(Array.isArray(d.cameras) ? d.cameras.length : 0))
       .catch(() => setCamerasCount(0));
   }, []);
-  const utcTime = now.toUTCString().split(' ')[4];
-  const localTime = now.toLocaleTimeString('es-PE', { hour12: false, timeZone: 'America/Lima' });
+  const utcTime = now ? now.toUTCString().split(' ')[4] : '--:--:--';
+  const localTime = now ? now.toLocaleTimeString('es-PE', { hour12: false, timeZone: 'America/Lima' }) : '--:--:--';
 
   return (
     <div className="min-h-dvh bg-[#080E14] font-sans text-slate-200 antialiased flex flex-col">

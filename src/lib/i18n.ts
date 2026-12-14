@@ -7,7 +7,7 @@ const es = {
   meta: {
     dashboardTitle: 'Checky - Monitoreo Pasivo',
     adminTitle: 'Checky - Admin - Cámaras',
-    legalTitle: 'Aviso Legal - Checky',
+    legalTitle: 'Checky - Aviso Legal',
   },
   dashboard: {
     subtitle: 'Monitoreo de Cámaras Viales',
