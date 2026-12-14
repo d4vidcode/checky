@@ -177,7 +177,7 @@ export default function AdminPage() {
   useEffect(() => {
     if (!modalOpen || !editing?.url || !videoRef.current) return;
     const video = videoRef.current;
-    let hls: any;
+    let hls: { destroy: () => void; loadSource: (s: string) => void; attachMedia: (m: HTMLVideoElement) => void } | null = null;
     (async () => {
       const Hls = (await import('hls.js')).default;
       if (Hls.isSupported()) {

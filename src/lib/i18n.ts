@@ -5,7 +5,7 @@ export const LANG_STORAGE_KEY = 'checky_lang';
 
 const es = {
   meta: {
-    dashboardTitle: 'Checky - C5 Metropolitano - Monitoreo Pasivo',
+    dashboardTitle: 'Checky - Monitoreo Pasivo',
     adminTitle: 'Checky - Admin - Cámaras',
     legalTitle: 'Aviso Legal - Checky',
   },
@@ -153,9 +153,9 @@ export type Dictionary = typeof es;
 
 const en: Dictionary = {
   meta: {
-    dashboardTitle: 'Checky - C5 Metropolitan - Passive Monitoring',
+    dashboardTitle: 'Checky - Passive Monitoring',
     adminTitle: 'Checky - Admin - Cameras',
-    legalTitle: 'Legal Notice - Checky',
+    legalTitle: 'Checky - Legal Notice',
   },
   dashboard: {
     subtitle: 'Urban Camera Monitoring',
