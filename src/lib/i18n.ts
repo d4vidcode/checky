@@ -5,9 +5,9 @@ export const LANG_STORAGE_KEY = 'checky_lang';
 
 const es = {
   meta: {
-    dashboardTitle: 'Checky // C5 Metropolitano - Monitoreo Pasivo',
-    adminTitle: 'Checky // Admin - Cámaras',
-    legalTitle: 'Aviso Legal // Checky',
+    dashboardTitle: 'Checky - C5 Metropolitano - Monitoreo Pasivo',
+    adminTitle: 'Checky - Admin - Cámaras',
+    legalTitle: 'Aviso Legal - Checky',
   },
   dashboard: {
     subtitle: 'Monitoreo de Cámaras Viales',
@@ -44,7 +44,7 @@ const es = {
     selectCamera: 'Seleccionar cámara',
     noActiveNow: 'No hay cámaras activas en este momento.',
     manageCameras: 'Administrar cámaras',
-    systemFooter: 'Sistema Checky // Uso exclusivo',
+    systemFooter: 'Sistema Checky - Uso exclusivo',
     roadCameras: 'Cámaras viales',
     legalNotice: 'Aviso legal',
     legalTitle: 'Aviso legal y descargo de responsabilidad',
@@ -126,10 +126,10 @@ const es = {
     ultimoCambio: 'Último cambio:',
     editarCamara: 'Editar cámara',
     idLabel: 'ID:',
-    footer: 'Sistema Checky // Administración',
+    footer: 'Sistema Checky',
   },
   legal: {
-    eyebrow: 'Checky // Información legal',
+    eyebrow: 'Checky - Información legal',
     title: 'Aviso legal',
     subtitle: 'Descargo de responsabilidad',
     p1: 'Las transmisiones de las cámaras que aparecen en Checky son contenidos públicos disponibles en internet. Checky no opera, no aloja ni graba esas transmisiones: únicamente las recopila y las presenta de una forma más cómoda y ordenada.',
@@ -153,9 +153,9 @@ export type Dictionary = typeof es;
 
 const en: Dictionary = {
   meta: {
-    dashboardTitle: 'Checky // C5 Metropolitan - Passive Monitoring',
-    adminTitle: 'Checky // Admin - Cameras',
-    legalTitle: 'Legal Notice // Checky',
+    dashboardTitle: 'Checky - C5 Metropolitan - Passive Monitoring',
+    adminTitle: 'Checky - Admin - Cameras',
+    legalTitle: 'Legal Notice - Checky',
   },
   dashboard: {
     subtitle: 'Urban Camera Monitoring',
@@ -192,7 +192,7 @@ const en: Dictionary = {
     selectCamera: 'Select camera',
     noActiveNow: 'There are no active cameras right now.',
     manageCameras: 'Manage cameras',
-    systemFooter: 'Checky System // Authorized Use Only',
+    systemFooter: 'Checky System - Authorized Use Only',
     roadCameras: 'Road Cameras',
     legalNotice: 'Legal Notice',
     legalTitle: 'Legal notice and disclaimer',
@@ -274,10 +274,10 @@ const en: Dictionary = {
     ultimoCambio: 'Last change:',
     editarCamara: 'Edit camera',
     idLabel: 'ID:',
-    footer: 'Checky System // Administration',
+    footer: 'Checky System - Administration',
   },
   legal: {
-    eyebrow: 'Checky // Legal Information',
+    eyebrow: 'Checky - Legal Information',
     title: 'Legal notice',
     subtitle: 'Disclaimer',
     p1: 'The camera feeds shown on Checky are public content available on the internet. Checky does not operate, host or record those feeds: it only collects them and presents them in a more convenient and organised way.',
@@ -314,9 +314,9 @@ export function detectLang(): Lang {
   try {
     const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
     if (stored === 'es' || stored === 'en') return stored;
-  } catch {
-    // localStorage puede estar bloqueado
-  }
+   } catch {
+     // localStorage puede estar bloqueado
+   }
 
   const cookie = document.cookie
     .split(';')

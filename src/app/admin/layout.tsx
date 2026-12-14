@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'CHECKY // ADMIN - Cámaras',
+  title: 'Checky - Admin',
   description: 'Administración del listado de cámaras de monitoreo',
 };
 

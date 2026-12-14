@@ -10,11 +10,10 @@ import { useState, useEffect } from 'react';
 export default function LegalPage() {
   const { t } = useI18n();
   usePageTitle(t.meta.legalTitle);
-  const [now, setNow] = useState<Date | null>(null);
+  const [now, setNow] = useState<Date>(new Date());
   const [camerasCount, setCamerasCount] = useState<number | undefined>(undefined);
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
-    setNow(new Date());
     return () => clearInterval(id);
   }, []);
   useEffect(() => {
@@ -23,8 +22,8 @@ export default function LegalPage() {
       .then((d) => setCamerasCount(Array.isArray(d.cameras) ? d.cameras.length : 0))
       .catch(() => setCamerasCount(0));
   }, []);
-  const utcTime = now ? now.toUTCString().split(' ')[4] : '--:--:--';
-  const localTime = now ? now.toLocaleTimeString('es-PE', { hour12: false, timeZone: 'America/Lima' }) : '--:--:--';
+  const utcTime = now.toUTCString().split(' ')[4];
+  const localTime = now.toLocaleTimeString('es-PE', { hour12: false, timeZone: 'America/Lima' });
 
   return (
     <div className="min-h-dvh bg-[#080E14] font-sans text-slate-200 antialiased flex flex-col">
@@ -35,7 +34,7 @@ export default function LegalPage() {
           <span className="flex h-7 w-7 items-center justify-center rounded border border-[#1E293B] bg-[#0B0F14] text-[#0084d1]">
             <i className="fa-solid fa-scale-balanced text-[11px]"></i>
           </span>
-          Checky // Información legal
+          Checky - Información legal
         </div>
 
         <div className="rounded-lg border border-[#1E293B] bg-[#111922] p-5 sm:p-7">

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CHECKY // C5 METROPOLITANO - MONITOREO PASIVO",
+  title: "Checky - Monitoreo pasivo",
   description: "Plataforma Central de Monitoreo Urbano",
 };
 

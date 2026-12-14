@@ -36,7 +36,7 @@ export default function AdminPage() {
 
   const [cameras, setCameras] = useState<Camera[]>([]);
   const [camerasLoading, setCamerasLoading] = useState(true);
-  const [now, setNow] = useState<Date | null>(null);
+  const [now, setNow] = useState<Date>(new Date());
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -88,7 +88,6 @@ export default function AdminPage() {
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
-    setNow(new Date());
     return () => clearInterval(id);
   }, []);
 
@@ -164,8 +163,8 @@ export default function AdminPage() {
   };
 
   const enabledCount = cameras.filter((c) => c.enabled).length;
-  const utcTime = now ? now.toUTCString().split(' ')[4] : '--:--:--';
-  const localTime = now ? now.toLocaleTimeString('es-PE', { hour12: false, timeZone: 'America/Lima' }) : '--:--:--';
+  const utcTime = now.toUTCString().split(' ')[4];
+  const localTime = now.toLocaleTimeString('es-PE', { hour12: false, timeZone: 'America/Lima' });
 
   const zones = useMemo(() => Array.from(new Set(cameras.map((c) => c.group).filter(Boolean))), [cameras]);
 
